@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.DAWRIPOSTE" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/dawri_indigo</item>
+        <item name="colorOnPrimary">@color/dawri_on_primary</item>
+        <item name="colorPrimaryContainer">@color/dawri_indigo_container</item>
+        <item name="colorOnPrimaryContainer">@color/dawri_text_primary</item>
+
+        <item name="colorSecondary">@color/dawri_teal</item>
+        <item name="colorOnSecondary">@color/dawri_on_primary</item>
+        <item name="colorSecondaryContainer">@color/dawri_teal_container</item>
+        <item name="colorOnSecondaryContainer">@color/dawri_text_primary</item>
+
+        <item name="colorTertiary">@color/dawri_coral</item>
+        <item name="colorOnTertiary">@color/dawri_on_primary</item>
+        <item name="colorTertiaryContainer">@color/dawri_coral_container</item>
+
+        <item name="android:windowBackground">@color/dawri_bg</item>
+        <item name="colorSurface">@color/dawri_surface</item>
+        <item name="colorSurfaceVariant">@color/dawri_surface_variant</item>
+        <item name="colorOutline">@color/dawri_outline</item>
+        <item name="android:textColorPrimary">@color/dawri_text_primary</item>
+        <item name="android:textColorSecondary">@color/dawri_text_secondary</item>
+
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+
+        <item name="materialCardViewStyle">@style/Widget.Dawri.Card</item>
+        <item name="materialButtonStyle">@style/Widget.Dawri.Button</item>
+    </style>
+</resources>

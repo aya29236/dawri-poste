@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/agentDashboardFragment"
+        android:icon="@drawable/ic_nav_queue"
+        android:title="@string/nav_agent_queue" />
+    <item
+        android:id="@+id/agentTimelineFragment"
+        android:icon="@drawable/ic_nav_timeline"
+        android:title="@string/nav_agent_status" />
+    <item
+        android:id="@+id/profileFragment"
+        android:icon="@drawable/ic_nav_profile"
+        android:title="@string/nav_profile" />
+</menu>

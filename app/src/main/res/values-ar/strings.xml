@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">دوري بوست</string>
+    <string name="app_tagline">تجنّب الانتظار. اختر المكتب الأسرع.</string>
+    <string name="demo_badge">بيانات تجريبية</string>
+
+    <!-- Auth -->
+    <string name="login_title">مرحباً بعودتك</string>
+    <string name="login_subtitle">سجّل الدخول لمتابعة دورك في البريد لحظة بلحظة.</string>
+    <string name="register_title">إنشاء حساب</string>
+    <string name="register_subtitle">احجز دورك في المكاتب المشاركة من أي مكان.</string>
+    <string name="email_label">البريد الإلكتروني</string>
+    <string name="password_label">كلمة المرور</string>
+    <string name="full_name_label">الاسم الكامل</string>
+    <string name="phone_label">رقم الهاتف</string>
+    <string name="sign_in">تسجيل الدخول</string>
+    <string name="create_account">إنشاء الحساب</string>
+    <string name="no_account_cta">مستخدم جديد؟ أنشئ حساباً</string>
+    <string name="have_account_cta">لديك حساب بالفعل؟ سجّل الدخول</string>
+    <string name="sign_out">تسجيل الخروج</string>
+    <string name="firebase_not_configured">ملف google-services.json غير موجود بعد. راجع خطوات الإعداد.</string>
+    <string name="err_empty_fields">يرجى ملء جميع الحقول المطلوبة.</string>
+    <string name="err_invalid_email">يرجى إدخال بريد إلكتروني صحيح.</string>
+    <string name="err_short_password">يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.</string>
+
+    <!-- Bottom Nav -->
+    <string name="nav_home">المكاتب</string>
+    <string name="nav_ticket">تذكرتي</string>
+    <string name="nav_history">السجل</string>
+    <string name="nav_profile">حسابي</string>
+
+    <string name="nav_agent_queue">الصف</string>
+    <string name="nav_agent_status">الجدول</string>
+
+    <string name="nav_admin_branches">المكاتب</string>
+    <string name="nav_admin_users">الحسابات</string>
+    <string name="nav_admin_incidents">الحوادث</string>
+    <string name="nav_admin_audit">التدقيق</string>
+
+    <!-- Statuses -->
+    <string name="status_available">متوقع متاح</string>
+    <string name="status_limited">محدود</string>
+    <string name="status_unavailable">غير متاح</string>
+    <string name="status_unconfirmed">غير مؤكد</string>
+    <string name="last_confirmed_at">آخر تأكيد الساعة %1$s</string>
+    <string name="offline_banner">غير متصل، آخر تحديث الساعة %1$s</string>
+
+    <string name="customer_home_title">اعثر على أسرع مكتب</string>
+    <string name="customer_home_subtitle">طوابير مباشرة وتوفر الخدمات وترتيب ذكي</string>
+    <string name="customer_home_phase_note">تتوفر قائمة المكاتب وخريطة OSMDroid والترتيب في المرحلة 3.</string>
+    <string name="my_ticket_title">تذكرتي الافتراضية</string>
+    <string name="my_ticket_empty">لا توجد تذكرة نشطة</string>
+    <string name="my_ticket_empty_hint">اختر مكتباً مفتوحاً مع خدمة متوقعة متاحة للحصول على دور.</string>
+    <string name="history_title">سجل الزيارات</string>
+    <string name="history_empty">لا توجد زيارات مكتملة بعد</string>
+    <string name="profile_title">الملف الشخصي والإعدادات</string>
+
+    <string name="agent_dashboard_title">مكتب الموظف</string>
+    <string name="agent_dashboard_subtitle">قائمة مجهولة الهوية — رموز التذاكر فقط</string>
+    <string name="agent_timeline_title">التوفر خلال ساعتين</string>
+    <string name="agent_phase_note">تتفعل أزرار النداء والبدء والإتمام والجدول في المرحلة 6.</string>
+
+    <string name="admin_branches_title">إدارة المكاتب</string>
+    <string name="admin_users_title">المستخدمون والأدوار</string>
+    <string name="admin_incidents_title">الحوادث والتنبيهات</string>
+    <string name="admin_audit_title">سجل التدقيق</string>
+    <string name="admin_phase_note">تتفعل إدارة المكاتب والخريطة والبحث البريدي في المرحلة 3.</string>
+
+    <string name="role_customer">حريف</string>
+    <string name="role_agent">موظف</string>
+    <string name="role_admin">مسؤول</string>
+    <string name="signed_in_as">مسجّل الدخول بصفة %1$s</string>
+
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="action_open_queue">عرض المكاتب</string>
+
+    <string name="channel_queue_alerts_name">تنبيهات الدور</string>
+    <string name="channel_queue_alerts_desc">إشعارات اقتراب الدور والمغادرة وإعادة النداء</string>
+    <string name="channel_service_updates_name">تحديثات الخدمة</string>
+    <string name="channel_service_updates_desc">الانقطاعات والاستئناف وإشعارات المكاتب</string>
+
+    <string name="cd_app_logo">شعار دوري بوست</string>
+    <string name="cd_status_icon">أيقونة حالة الخدمة</string>
+    <string name="cd_back">رجوع</string>
+    <string name="cd_favorite">إضافة إلى المفضلة</string>
+    <string name="cd_center_map">تحديد موقعي</string>
+
+    <string name="search_branches_hint">ابحث عن مكتب أو خدمة...</string>
+    <string name="filter_available">متاح</string>
+    <string name="filter_favorites">المفضلة</string>
+    <string name="sort_saves_time">يوفر أكبر وقت</string>
+    <string name="sort_distance">الأقرب</string>
+    <string name="sort_wait">أقل انتظار</string>
+    <string name="badge_fastest">الأسرع</string>
+    <string name="wait_minutes_fmt">انتظار %1$d دق</string>
+    <string name="travel_minutes_fmt">%1$d دق تنقل</string>
+    <string name="interruptions_30d_fmt">%1$d انقطاعات (30 يوم)</string>
+    <string name="branches_empty">لم يتم العثور على مكاتب</string>
+    <string name="action_call">اتصال</string>
+    <string name="action_sms">رسالة</string>
+    <string name="action_directions">خريطة</string>
+    <string name="action_share">مشاركة</string>
+    <string name="timeline_label">متوقع متاح — الساعتان القادمتان</string>
+    <string name="services_title">الخدمات والتوفر</string>
+    <string name="join_queue_cta">احجز تذكرة افتراضية (المرحلة 5)</string>
+    <string name="sms_inquiry_template">مرحباً، أود الاستفسار عن توفر الخدمات في %1$s.</string>
+    <string name="share_branch_fmt">%1$s — %2$s (عبر دوري بوست)</string>
+    <string name="location_permission_hint">فعّل الموقع للترتيب حسب المسافة وأسرع وصول.</string>
+
+    <string name="admin_add_branch">إضافة مكتب</string>
+    <string name="admin_edit_branch">تعديل مكتب</string>
+    <string name="postal_lookup_hint">الرمز البريدي أو المدينة (مثال: 1000)</string>
+    <string name="postal_lookup_btn">بحث</string>
+    <string name="postal_approx_warning">إحداثيات تقريبية — تحقّق من الدبوس على الخريطة قبل الحفظ.</string>
+    <string name="postal_no_results">لم يتم العثور على رمز بريدي مطابق.</string>
+    <string name="branch_name_label">اسم المكتب</string>
+    <string name="branch_address_label">العنوان</string>
+    <string name="branch_phone_label">الهاتف</string>
+    <string name="branch_radius_label">نطاق التسجيل (متر)</string>
+    <string name="branch_coords_fmt">الموقع: %1$.5f, %2$.5f</string>
+    <string name="branch_pin_hint">اضغط على الخريطة لوضع دبوس المكتب.</string>
+    <string name="save_branch_btn">حفظ المكتب</string>
+    <string name="view_qr_btn">رمز QR</string>
+    <string name="rotate_qr_btn">تدوير الرمز</string>
+    <string name="qr_version_fmt">الإصدار v%1$d</string>
+    <string name="qr_deploy_notice">حفظ البيانات وتدوير الرمز يتطلب نشر خادم Vercel. يظهر معاينة محلية.</string>
+
+    <string name="join_queue_cta_live">احجز تذكرة افتراضية</string>
+    <string name="ticket_joining">جاري الانضمام للصف...</string>
+    <string name="ticket_position_fmt">الترتيب #%1$d</string>
+    <string name="ticket_ahead_fmt">%1$d أشخاص قبلك</string>
+    <string name="ticket_window_note">الترتيب حسب نافذة 10 ثوانٍ: قد يتقدم الأقرب داخل نفس النافذة.</string>
+    <string name="timer_label_wait">الانتظار المتوقع</string>
+    <string name="timer_label_checkin">آخر موعد للتسجيل</string>
+    <string name="timer_label_recall">إعادة نداء — توجّه إلى الشباك!</string>
+    <string name="timer_any_moment">في أي لحظة الآن</string>
+    <string name="timer_checking_deadline">جاري التحقق من المهلة...</string>
+    <string name="progress_label_fmt">اقتربت بنسبة %1$d%% من دورك</string>
+    <string name="btn_checkin_qr">امسح رمز QR للتسجيل</string>
+    <string name="btn_extend_ticket">تمديد (+5–15 دق)</string>
+    <string name="btn_cancel_ticket">إلغاء التذكرة</string>
+    <string name="extend_title">تمديد التذكرة</string>
+    <string name="extend_desc">ينقل تذكرتك إلى آخر الصف برمز جديد ويعيد ضبط التقدم. مرة واحدة فقط.</string>
+    <string name="extend_minutes_fmt">+%1$d دقائق</string>
+    <string name="cancel_confirm_title">إلغاء التذكرة الافتراضية؟</string>
+    <string name="cancel_confirm_msg">ستفقد ترتيبك الحالي في هذا الصف.</string>
+    <string name="share_ticket_fmt">تذكرة دوري بوست %1$s في %2$s (%3$s) — الترتيب #%4$d</string>
+    <string name="ticket_status_waiting">في الانتظار</string>
+    <string name="ticket_status_arrival">يرجى الحضور ومسح رمز QR</string>
+    <string name="ticket_status_checked_in">تم التسجيل</string>
+    <string name="ticket_status_called">تم النداء للشباك</string>
+    <string name="ticket_status_in_service">قيد الخدمة</string>
+    <string name="ticket_status_interrupted">متوقف مؤقتاً — انقطاع الخدمة</string>
+    <string name="ticket_counter_fmt">الشباك: %1$s</string>
+    <string name="checkin_scan_title">مسح رمز QR</string>
+    <string name="checkin_scan_hint">وجّه الكاميرا نحو رمز QR الرسمي داخل المكتب.</string>
+    <string name="checkin_verifying">جاري التحقق من الرمز والموقع...</string>
+    <string name="checkin_success">تم التسجيل بنجاح! انتظر نداء رقمك.</string>
+    <string name="checkin_camera_perm">إذن الكاميرا مطلوب لمسح رمز QR.</string>
+    <string name="gps_retry_title">تعذّر التحقق من الموقع</string>
+    <string name="gps_retry_btn">إعادة المحاولة</string>
+    <string name="gps_retry_attempt_fmt">المحاولة %1$d من 3</string>
+    <string name="gps_retry_poor_accuracy">دقة GPS ضعيفة (> 75 م). انتقل قرب نافذة أو للخارج وأعد المحاولة.</string>
+    <string name="gps_retry_max_reached">لا تزال دقة GPS ضعيفة بعد 3 محاولات. انتقل لمكان مفتوح أو اطلب مساعدة المسؤول.</string>
+    <string name="gps_mock_blocked">تم اكتشاف موقع وهمي. أوقف تطبيقات تزييف الموقع للتسجيل.</string>
+    <string name="checkin_bad_qr">تنسيق QR غير صالح. امسح رمز المكتب الرسمي.</string>
+
+    <string name="agent_call_next">نداء التالي</string>
+    <string name="agent_start_service">بدء الخدمة</string>
+    <string name="agent_complete">إتمام</string>
+    <string name="agent_absent">غائب (إعادة 2 دق)</string>
+    <string name="agent_fail">فشل</string>
+    <string name="agent_report_incident">الإبلاغ عن حادث</string>
+    <string name="agent_current_empty">لا توجد تذكرة قيد النداء</string>
+    <string name="agent_queue_empty">الصف فارغ لهذه الخدمة</string>
+    <string name="agent_queue_title">الصف المباشر (رموز فقط)</string>
+    <string name="agent_branch_missing">لا يوجد مكتب معيّن لهذا الحساب.</string>
+    <string name="fail_reason_title">سبب الفشل</string>
+    <string name="fail_reason_hint">اشرح سبب عدم إتمام الخدمة...</string>
+    <string name="fail_chip_doc">وثيقة ناقصة</string>
+    <string name="fail_chip_outage">عطل بالنظام</string>
+    <string name="fail_chip_wrong">خدمة خاطئة</string>
+    <string name="fail_chip_other">أخرى</string>
+    <string name="incident_title">الإبلاغ عن حادث</string>
+    <string name="incident_message_hint">صف المشكلة للمسؤول...</string>
+    <string name="timeline_publish_btn">تأكيد ونشر جدول الساعتين</string>
+    <string name="timeline_slot_hint">اضغط على كل فترة 30 دق لتغيير أخضر / برتقالي / أحمر</string>
+    <string name="timeline_expected_note">يظهر للحرفاء كـ \"متوقع متاح\" — غير مضمون. أكّد كل 30 دقيقة.</string>
+
+    <string name="record_title">سجل خدمة موقّع</string>
+    <string name="record_disclaimer">دليل رقمي موقّع من الخادم للشكاوى، وليس إثباتاً قضائياً تلقائياً.</string>
+    <string name="record_verify_btn">التحقق من التوقيع عبر الإنترنت</string>
+    <string name="record_verified_ok">التوقيع صالح (HMAC-SHA256)</string>
+    <string name="record_verified_fail">التوقيع غير صالح أو تم تعديله</string>
+    <string name="notifications_title">الإشعارات</string>
+    <string name="notifications_empty">لا توجد إشعارات بعد</string>
+    <string name="profile_save_btn">حفظ الملف</string>
+    <string name="profile_change_photo">تغيير الصورة</string>
+    <string name="profile_push_toggle">إشعارات الدفع</string>
+    <string name="profile_language_title">اللغة</string>
+    <string name="profile_sync_pending_fmt">%1$d تغييرات دون اتصال بانتظار المزامنة</string>
+    <string name="profile_saved_msg">تم حفظ الملف (يتزامن تلقائياً عند الاتصال).</string>
+    <string name="photo_too_large">تعذر ضغط الصورة أقل من 25 كيلوبايت.</string>
+    <string name="admin_disable_user">تعطيل</string>
+    <string name="admin_enable_user">تفعيل</string>
+    <string name="admin_make_agent">تعيين موظف</string>
+    <string name="admin_empty_list">لا توجد سجلات بعد.</string>
+</resources>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand Palette -->
+    <color name="dawri_indigo">#4F46E5</color>
+    <color name="dawri_indigo_dark">#3730A3</color>
+    <color name="dawri_indigo_light">#818CF8</color>
+    <color name="dawri_indigo_container">#E0E7FF</color>
+
+    <color name="dawri_teal">#0D9488</color>
+    <color name="dawri_teal_dark">#0F766E</color>
+    <color name="dawri_teal_container">#CCFBF1</color>
+
+    <color name="dawri_coral">#F9736B</color>
+    <color name="dawri_coral_container">#FFE4E1</color>
+
+    <!-- Light Canvas & Surfaces -->
+    <color name="dawri_bg">#F6F7FF</color>
+    <color name="dawri_surface">#FFFFFF</color>
+    <color name="dawri_surface_variant">#EEF0FF</color>
+    <color name="dawri_outline">#D8DCF5</color>
+    <color name="dawri_text_primary">#16183D</color>
+    <color name="dawri_text_secondary">#5A6087</color>
+    <color name="dawri_on_primary">#FFFFFF</color>
+
+    <!-- Semantic Status Colors -->
+    <color name="status_available">#16A34A</color>
+    <color name="status_available_bg">#DCFCE7</color>
+    <color name="status_limited">#EA8A00</color>
+    <color name="status_limited_bg">#FEF3C7</color>
+    <color name="status_unavailable">#DC2626</color>
+    <color name="status_unavailable_bg">#FEE2E2</color>
+    <color name="status_unconfirmed">#8B93A7</color>
+    <color name="status_unconfirmed_bg">#ECEFF5</color>
+
+    <!-- Gradient Stops -->
+    <color name="grad_indigo_start">#4F46E5</color>
+    <color name="grad_indigo_mid">#6366F1</color>
+    <color name="grad_indigo_end">#0D9488</color>
+    <color name="grad_coral_start">#F9736B</color>
+    <color name="grad_coral_end">#FB923C</color>
+
+    <!-- Bottom Nav -->
+    <color name="nav_bar_bg">#FFFFFF</color>
+    <color name="nav_indicator">#E0E7FF</color>
+    <color name="nav_icon_active">#4F46E5</color>
+    <color name="nav_icon_inactive">#6B7299</color>
+</resources>

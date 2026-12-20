@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DAWRI POSTE</string>
+    <string name="app_tagline">Skip the line. Pick the fastest post office.</string>
+    <string name="demo_badge">DEMO DATA</string>
+
+    <!-- Auth -->
+    <string name="login_title">Welcome back</string>
+    <string name="login_subtitle">Sign in to track your postal queue in real time.</string>
+    <string name="register_title">Create account</string>
+    <string name="register_subtitle">Join participating post office queues from anywhere.</string>
+    <string name="email_label">Email address</string>
+    <string name="password_label">Password</string>
+    <string name="full_name_label">Full name</string>
+    <string name="phone_label">Phone number</string>
+    <string name="sign_in">Sign in</string>
+    <string name="create_account">Create account</string>
+    <string name="no_account_cta">New here? Create an account</string>
+    <string name="have_account_cta">Already have an account? Sign in</string>
+    <string name="sign_out">Sign out</string>
+    <string name="firebase_not_configured">Firebase config file (google-services.json) not added yet. See README setup steps.</string>
+    <string name="err_empty_fields">Please fill in all required fields.</string>
+    <string name="err_invalid_email">Please enter a valid email address.</string>
+    <string name="err_short_password">Password must be at least 6 characters.</string>
+
+    <!-- Bottom Nav -->
+    <string name="nav_home">Branches</string>
+    <string name="nav_ticket">My Ticket</string>
+    <string name="nav_history">History</string>
+    <string name="nav_profile">Profile</string>
+
+    <string name="nav_agent_queue">Queue</string>
+    <string name="nav_agent_status">Timeline</string>
+
+    <string name="nav_admin_branches">Branches</string>
+    <string name="nav_admin_users">Users</string>
+    <string name="nav_admin_incidents">Incidents</string>
+    <string name="nav_admin_audit">Audit</string>
+
+    <!-- Statuses (always paired with icon) -->
+    <string name="status_available">Expected available</string>
+    <string name="status_limited">Limited</string>
+    <string name="status_unavailable">Unavailable</string>
+    <string name="status_unconfirmed">Unconfirmed</string>
+    <string name="last_confirmed_at">Last confirmed at %1$s</string>
+    <string name="offline_banner">Offline, last updated at %1$s</string>
+
+    <!-- Foundation Screen Headers & Hints -->
+    <string name="customer_home_title">Find the fastest branch</string>
+    <string name="customer_home_subtitle">Live queues, availability &amp; travel-smart ranking</string>
+    <string name="customer_home_phase_note">Branch list, OSMDroid map, GPS sorting &amp; favorites activate in Phase 3.</string>
+    <string name="my_ticket_title">My Virtual Ticket</string>
+    <string name="my_ticket_empty">No active ticket yet</string>
+    <string name="my_ticket_empty_hint">Pick an open branch with an expected available service to join the queue.</string>
+    <string name="history_title">Service History</string>
+    <string name="history_empty">No completed visits yet</string>
+    <string name="profile_title">Profile &amp; Preferences</string>
+
+    <string name="agent_dashboard_title">Agent Desk</string>
+    <string name="agent_dashboard_subtitle">Sanitized queue — ticket codes only</string>
+    <string name="agent_timeline_title">Two-Hour Availability</string>
+    <string name="agent_phase_note">Call next, start, complete, recall &amp; timeline updates activate in Phase 6.</string>
+
+    <string name="admin_branches_title">Manage Branches</string>
+    <string name="admin_users_title">Users &amp; Roles</string>
+    <string name="admin_incidents_title">Incidents &amp; Alerts</string>
+    <string name="admin_audit_title">Audit Log</string>
+    <string name="admin_phase_note">Full admin CRUD with OSMDroid pin picker &amp; postal lookup activates in Phase 3.</string>
+
+    <string name="role_customer">Customer</string>
+    <string name="role_agent">Agent</string>
+    <string name="role_admin">Administrator</string>
+    <string name="signed_in_as">Signed in as %1$s</string>
+
+    <string name="action_retry">Retry</string>
+    <string name="action_open_queue">Go to Branches</string>
+
+    <!-- Notification Channels -->
+    <string name="channel_queue_alerts_name">Queue Alerts</string>
+    <string name="channel_queue_alerts_desc">Turn approaching, leave-now, and recall notifications</string>
+    <string name="channel_service_updates_name">Service Updates</string>
+    <string name="channel_service_updates_desc">Interruptions, recoveries, and branch notices</string>
+
+    <!-- Accessibility -->
+    <string name="cd_app_logo">DAWRI POSTE logo</string>
+    <string name="cd_status_icon">Service status icon</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_favorite">Toggle favorite</string>
+    <string name="cd_center_map">Center map on my location</string>
+
+    <!-- Phase 3: Customer Home & Branch Details -->
+    <string name="search_branches_hint">Search branch or service...</string>
+    <string name="filter_available">Available</string>
+    <string name="filter_favorites">Favorites</string>
+    <string name="sort_saves_time">Saves most time</string>
+    <string name="sort_distance">Nearest</string>
+    <string name="sort_wait">Shortest wait</string>
+    <string name="badge_fastest">Fastest</string>
+    <string name="wait_minutes_fmt">%1$d min wait</string>
+    <string name="travel_minutes_fmt">%1$d min away</string>
+    <string name="interruptions_30d_fmt">%1$d interruptions (30d)</string>
+    <string name="branches_empty">No matching branches found</string>
+    <string name="action_call">Call</string>
+    <string name="action_sms">SMS</string>
+    <string name="action_directions">Map</string>
+    <string name="action_share">Share</string>
+    <string name="timeline_label">Expected available — next 2 hours</string>
+    <string name="services_title">Services &amp; Availability</string>
+    <string name="join_queue_cta">Take Virtual Ticket (Phase 5)</string>
+    <string name="sms_inquiry_template">Hello, I would like to ask about service availability at %1$s.</string>
+    <string name="share_branch_fmt">%1$s — %2$s (via DAWRI POSTE)</string>
+    <string name="location_permission_hint">Enable location to sort by distance and fastest arrival.</string>
+
+    <!-- Phase 3: Admin Branch Editor & QR -->
+    <string name="admin_add_branch">Add Branch</string>
+    <string name="admin_edit_branch">Edit Branch</string>
+    <string name="postal_lookup_hint">Postal code or city (e.g. 1000, Ariana)</string>
+    <string name="postal_lookup_btn">Lookup</string>
+    <string name="postal_approx_warning">Approximate coordinates — verify pin on the map before saving.</string>
+    <string name="postal_no_results">No matching postal code found.</string>
+    <string name="branch_name_label">Branch name</string>
+    <string name="branch_address_label">Address</string>
+    <string name="branch_phone_label">Phone</string>
+    <string name="branch_radius_label">Check-in radius (meters)</string>
+    <string name="branch_coords_fmt">Pin: %1$.5f, %2$.5f</string>
+    <string name="branch_pin_hint">Tap anywhere on the map to place the branch pin.</string>
+    <string name="save_branch_btn">Save Branch</string>
+    <string name="view_qr_btn">Check-in QR</string>
+    <string name="rotate_qr_btn">Rotate QR Token</string>
+    <string name="qr_version_fmt">Version v%1$d</string>
+    <string name="qr_deploy_notice">Live Admin save/QR rotation requires deployed Vercel backend. Local preview shown.</string>
+
+    <!-- Phase 5: Ticket Journey -->
+    <string name="join_queue_cta_live">Take Virtual Ticket</string>
+    <string name="ticket_joining">Joining queue...</string>
+    <string name="ticket_position_fmt">Position #%1$d</string>
+    <string name="ticket_ahead_fmt">%1$d people ahead</string>
+    <string name="ticket_window_note">Order uses 10s join windows; a closer ticket in the same window may sit ahead.</string>
+    <string name="timer_label_wait">Estimated wait</string>
+    <string name="timer_label_checkin">Check-in deadline</string>
+    <string name="timer_label_recall">Recall deadline — go to counter!</string>
+    <string name="timer_any_moment">Any moment now</string>
+    <string name="timer_checking_deadline">Checking deadline...</string>
+    <string name="progress_label_fmt">%1$d%% closer to your turn</string>
+    <string name="btn_checkin_qr">Scan Branch QR to Check In</string>
+    <string name="btn_extend_ticket">Extend (+5–15 min)</string>
+    <string name="btn_cancel_ticket">Cancel Ticket</string>
+    <string name="extend_title">Extend your ticket</string>
+    <string name="extend_desc">Moves your ticket to the end with a new code and resets progress. Allowed once per ticket.</string>
+    <string name="extend_minutes_fmt">+%1$d minutes</string>
+    <string name="cancel_confirm_title">Cancel virtual ticket?</string>
+    <string name="cancel_confirm_msg">You will lose your current position in this queue.</string>
+    <string name="share_ticket_fmt">DAWRI POSTE Ticket %1$s at %2$s (%3$s) — Position #%4$d</string>
+    <string name="ticket_status_waiting">Waiting</string>
+    <string name="ticket_status_arrival">Arrival required — check in!</string>
+    <string name="ticket_status_checked_in">Checked in</string>
+    <string name="ticket_status_called">Called to counter</string>
+    <string name="ticket_status_in_service">In service</string>
+    <string name="ticket_status_interrupted">Paused — service interrupted</string>
+    <string name="ticket_counter_fmt">Counter: %1$s</string>
+    <string name="checkin_scan_title">Scan Branch QR</string>
+    <string name="checkin_scan_hint">Point your camera at the DAWRI POSTE QR code inside the branch.</string>
+    <string name="checkin_verifying">Verifying QR and location...</string>
+    <string name="checkin_success">Checked in! Wait for your number to be called.</string>
+    <string name="checkin_camera_perm">Camera permission is required to scan the branch QR code.</string>
+    <string name="gps_retry_title">Location Check Failed</string>
+    <string name="gps_retry_btn">Retry Location</string>
+    <string name="gps_retry_attempt_fmt">Attempt %1$d of 3</string>
+    <string name="gps_retry_poor_accuracy">GPS accuracy is too low (over 75 m). Move near a window or outdoors and retry.</string>
+    <string name="gps_retry_max_reached">GPS accuracy is still too low after 3 retries. For security, move outdoors to get a clearer signal or ask an admin to adjust branch settings.</string>
+    <string name="gps_mock_blocked">Simulated / mock GPS detected. Disable mock location apps to check in.</string>
+    <string name="checkin_bad_qr">Invalid QR code format. Scan the official branch QR.</string>
+
+    <!-- Phase 6: Agent Side -->
+    <string name="agent_call_next">Call Next</string>
+    <string name="agent_start_service">Start Service</string>
+    <string name="agent_complete">Complete</string>
+    <string name="agent_absent">Absent (2m Recall)</string>
+    <string name="agent_fail">Fail</string>
+    <string name="agent_report_incident">Report Incident</string>
+    <string name="agent_current_empty">No active ticket called</string>
+    <string name="agent_queue_empty">Queue is empty for this service</string>
+    <string name="agent_queue_title">Live Queue (codes only)</string>
+    <string name="agent_branch_missing">No branch claim assigned to this agent account.</string>
+    <string name="fail_reason_title">Reason for failure</string>
+    <string name="fail_reason_hint">Describe why the service could not finish...</string>
+    <string name="fail_chip_doc">Missing document</string>
+    <string name="fail_chip_outage">System outage</string>
+    <string name="fail_chip_wrong">Wrong service</string>
+    <string name="fail_chip_other">Other</string>
+    <string name="incident_title">Report branch incident</string>
+    <string name="incident_message_hint">Describe the issue for the administrator...</string>
+    <string name="timeline_publish_btn">Confirm &amp; Publish 2h Timeline</string>
+    <string name="timeline_slot_hint">Tap each 30-min slot to cycle Green / Orange / Red</string>
+    <string name="timeline_expected_note">Displayed to customers as \"Expected available\" — never guaranteed. Confirm at least every 30 min.</string>
+
+    <!-- Phase 7: History, Record, Notifications, Profile, Admin -->
+    <string name="record_title">Signed Service Record</string>
+    <string name="record_disclaimer">Traceable server-signed evidence for complaints. Not automatic legal proof.</string>
+    <string name="record_verify_btn">Verify Signature Online</string>
+    <string name="record_verified_ok">Signature VALID (HMAC-SHA256 verified)</string>
+    <string name="record_verified_fail">Signature INVALID or tampered</string>
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_empty">No notifications yet</string>
+    <string name="profile_save_btn">Save Profile</string>
+    <string name="profile_change_photo">Change Photo</string>
+    <string name="profile_push_toggle">Push notifications</string>
+    <string name="profile_language_title">Language</string>
+    <string name="profile_sync_pending_fmt">%1$d offline changes waiting to sync</string>
+    <string name="profile_saved_msg">Profile saved (syncs automatically if offline).</string>
+    <string name="photo_too_large">Could not compress photo under 25 KB.</string>
+    <string name="admin_disable_user">Disable</string>
+    <string name="admin_enable_user">Enable</string>
+    <string name="admin_make_agent">Make Agent</string>
+    <string name="admin_empty_list">No records found yet.</string>
+</resources>

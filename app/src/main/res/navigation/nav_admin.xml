@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_admin"
+    app:startDestination="@id/adminBranchesFragment">
+
+    <fragment
+        android:id="@+id/adminBranchesFragment"
+        android:name="tn.dawri.poste.ui.admin.AdminBranchesFragment"
+        android:label="@string/nav_admin_branches">
+        <action
+            android:id="@+id/action_admin_branches_to_editor"
+            app:destination="@id/branchEditorFragment"
+            app:enterAnim="@anim/dawri_enter"
+            app:exitAnim="@anim/dawri_exit" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/branchEditorFragment"
+        android:name="tn.dawri.poste.ui.admin.BranchEditorFragment"
+        android:label="@string/admin_edit_branch" />
+
+    <fragment
+        android:id="@+id/adminUsersFragment"
+        android:name="tn.dawri.poste.ui.admin.AdminUsersFragment"
+        android:label="@string/nav_admin_users" />
+
+    <fragment
+        android:id="@+id/adminIncidentsFragment"
+        android:name="tn.dawri.poste.ui.admin.AdminIncidentsFragment"
+        android:label="@string/nav_admin_incidents" />
+
+    <fragment
+        android:id="@+id/adminAuditFragment"
+        android:name="tn.dawri.poste.ui.admin.AdminAuditFragment"
+        android:label="@string/nav_admin_audit" />
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="tn.dawri.poste.ui.common.ProfileFragment"
+        android:label="@string/nav_profile" />
+
+</navigation>

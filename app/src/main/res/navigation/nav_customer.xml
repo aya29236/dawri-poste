@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_customer"
+    app:startDestination="@id/customerHomeFragment">
+
+    <fragment
+        android:id="@+id/customerHomeFragment"
+        android:name="tn.dawri.poste.ui.customer.CustomerHomeFragment"
+        android:label="@string/nav_home">
+        <action
+            android:id="@+id/action_home_to_branch_detail"
+            app:destination="@id/branchDetailFragment"
+            app:enterAnim="@anim/dawri_enter"
+            app:exitAnim="@anim/dawri_exit" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/branchDetailFragment"
+        android:name="tn.dawri.poste.ui.customer.BranchDetailFragment"
+        android:label="@string/services_title">
+        <argument
+            android:name="branchId"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_detail_to_my_ticket"
+            app:destination="@id/myTicketFragment"
+            app:enterAnim="@anim/dawri_enter"
+            app:exitAnim="@anim/dawri_exit" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/myTicketFragment"
+        android:name="tn.dawri.poste.ui.customer.MyTicketFragment"
+        android:label="@string/nav_ticket">
+        <action
+            android:id="@+id/action_ticket_to_scanner"
+            app:destination="@id/qrScannerFragment"
+            app:enterAnim="@anim/dawri_enter"
+            app:exitAnim="@anim/dawri_exit" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/qrScannerFragment"
+        android:name="tn.dawri.poste.ui.customer.QrScannerFragment"
+        android:label="@string/checkin_scan_title" />
+
+    <fragment
+        android:id="@+id/historyFragment"
+        android:name="tn.dawri.poste.ui.customer.HistoryFragment"
+        android:label="@string/nav_history">
+        <action
+            android:id="@+id/action_history_to_record"
+            app:destination="@id/serviceRecordFragment"
+            app:enterAnim="@anim/dawri_enter"
+            app:exitAnim="@anim/dawri_exit" />
+        <action
+            android:id="@+id/action_history_to_notifications"
+            app:destination="@id/notificationsFragment"
+            app:enterAnim="@anim/dawri_enter"
+            app:exitAnim="@anim/dawri_exit" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/serviceRecordFragment"
+        android:name="tn.dawri.poste.ui.customer.ServiceRecordFragment"
+        android:label="@string/record_title" />
+
+    <fragment
+        android:id="@+id/notificationsFragment"
+        android:name="tn.dawri.poste.ui.customer.NotificationsFragment"
+        android:label="@string/notifications_title" />
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="tn.dawri.poste.ui.common.ProfileFragment"
+        android:label="@string/nav_profile" />
+
+</navigation>

@@ -1,0 +1,479 @@
+rules_version = '2';
+
+// ===============================================================
+// DAWRI POSTE — Cloud Firestore Security Rules (Prototype)
+// ===============================================================
+//
+// WARNING: These rules are a prototype aligned with the DAWRI POSTE
+// architecture specification. Review, emulator-test, and harden
+// before deploying to a broad production audience.
+//
+// Authority model (STRICT Firebase Auth custom claims ONLY):
+//   - Never trust role/branchId/disabled fields inside Firestore docs.
+//   - customer : authenticated user with no `role` claim OR `role == 'customer'`
+//   - agent    : `role == 'agent'` AND non-empty string `branchId` claim
+//   - admin    : `role == 'admin'`
+//   - Server-only writes are executed via Vercel Admin API (`firebase-admin`),
+//     which bypasses client Security Rules.
+//
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users/{uid}
+//   Document ID: Firebase Auth UID
+//   Access: owner or admin read; owner create/update (strict allowlist); no delete
+//   Client-writable fields (strict allowlist; forbidden: role, branchId, disabled, isAdmin, claims):
+//     - displayName : string (required, trimmed len >= 1, len <= 80)
+//     - phone       : string (optional, len <= 30)
+//     - email       : string (optional, len <= 254, valid email, == auth.token.email on create, IMMUTABLE on update)
+//     - photoBase64 : string (optional, len <= 25000 chars for Spark-plan avatar without Storage)
+//     - preferences : map    (optional, strict allowed keys only, typed & bounded)
+//         - language              : string in ['ar', 'fr', 'en']
+//         - notificationsEnabled  : bool
+//         - pushEnabled           : bool
+//         - smsEnabled            : bool
+//         - emailEnabled          : bool
+//         - reminderTurnsBefore   : int (1..50)
+//         - reminderMinutesBefore : int (1..180)
+//         - theme                 : string in ['light', 'dark', 'system']
+//         - soundEnabled          : bool
+//         - vibrationEnabled      : bool
+//         - defaultBranchId       : string (1..128)
+//         - highContrast          : bool
+//     - fcmTokens   : list<string> (optional, size <= 10, each string len 10..1024)
+//     - updatedAt   : timestamp | int (optional, >= 2020-01-01 & <= now+5m; within +/-5m when written)
+//   NOTE: Do NOT store server-only fields (e.g., createdAt, role, disabled) inside
+//   users/{uid}; the strict allowlist rejects unknown keys on client create/update.
+//
+// Collection: users/{uid}/favorites/{branchId}
+//   Document ID: branchId
+//   Access: owner read/create/update/delete
+//   Fields (strict allowlist):
+//     - branchId : string (required, must equal path {branchId}, len 1..128, immutable)
+//     - addedAt  : timestamp | number (required, >= 2020-01-01 & <= now+5m; within +/-5m when written)
+//
+// Collection: users/{uid}/notifications/{notifId}
+//   Document ID: server-generated notification ID
+//   Access: owner read; owner update ONLY `read` boolean; create/delete server-only
+//   Fields (server-written schema + client-mutable flag):
+//     - read : bool (required on update; ONLY field client may modify)
+//
+// Collection: branches/{branchId}
+//   Access: authenticated read (mitigates unauthenticated Spark quota scraping); write denied (server-only)
+//
+// Collection: branches/{branchId}/services/{serviceId}
+//   Access: authenticated read; write denied (server-only)
+//
+// Collection: queues/{queueId}
+//   Sanitized live queue view (NO ownerUid, NO name/phone, NO coordinates).
+//   Fields relevant to rules:
+//     - branchId : string (used to scope agent read access to their assigned branch)
+//   Access:
+//     - admin    : read all
+//     - customer : read all (browse/track queues)
+//     - agent    : read ONLY where resource.data.branchId == request.auth.token.branchId
+//     - write    : denied (server-only)
+//
+// Collection: tickets/{ticketId}
+//   PRIVATE ticket document (contains ownerUid, joinDistanceMeters, etc.).
+//   Fields relevant to rules:
+//     - ownerUid : string (ticket owner's Firebase Auth UID)
+//   Access:
+//     - admin    : read all
+//     - owner    : read own (where resource.data.ownerUid == request.auth.uid; non-agent)
+//     - agent    : STRICTLY DENIED
+//     - write    : denied (server-only)
+//
+// Collection: tickets/{ticketId}/events/{eventId}
+//   Append-only audit trail for a ticket.
+//   Access:
+//     - admin        : read all
+//     - ticket owner : read own (parent ticket exists && ownerUid == auth.uid; non-agent)
+//     - agent        : STRICTLY DENIED
+//     - write        : denied (append-only server-only)
+//
+// Collection: serviceRecords/{recordId}
+//   Immutable completed service history record.
+//   Fields relevant to rules:
+//     - ownerUid : string
+//   Access:
+//     - admin : read all
+//     - owner : read own (where resource.data.ownerUid == request.auth.uid; non-agent)
+//     - agent : DENIED (strict separation from private customer history)
+//     - write : denied (server-only immutable)
+//
+// Collection: branchSecrets/{branchId}   -> deny all (server-only)
+// Collection: rateLimits/{uid}           -> deny all (server-only)
+// Collection: postalCache/{hash}         -> deny all (server-only)
+// Collection: incidents/{incidentId}     -> admin read only; write denied (server-only)
+// Collection: auditLogs/{logId}          -> admin read only; write denied (server-only)
+// Collection: config/{docId}             -> authenticated read (e.g. config/queueRules); write denied
+//   WARNING: NEVER store secrets or private credentials under config/{docId}.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions — Auth & RBAC (Custom Claims ONLY)
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    function hasRole(role) {
+      return isAuthenticated() &&
+             ('role' in request.auth.token) &&
+             request.auth.token.role == role;
+    }
+
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    function isAgent() {
+      return hasRole('agent') &&
+             ('branchId' in request.auth.token) &&
+             request.auth.token.branchId is string &&
+             request.auth.token.branchId.size() > 0 &&
+             request.auth.token.branchId.size() <= 128;
+    }
+
+    function isCustomer() {
+      return isAuthenticated() &&
+             (!('role' in request.auth.token) ||
+              request.auth.token.role == 'customer');
+    }
+
+    function isTicketOwner(ticketId) {
+      let ticketPath = /databases/$(database)/documents/tickets/$(ticketId);
+      return isAuthenticated() &&
+             !hasRole('agent') &&
+             exists(ticketPath) &&
+             get(ticketPath).data.ownerUid == request.auth.uid;
+    }
+
+    // ===============================================================
+    // Helper Functions — Schema & Data Validation
+    // ===============================================================
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() <= 254 &&
+             email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidList(list, maxSize) {
+      return list is list && list.size() <= maxSize;
+    }
+
+    function isValidMap(mapData, allowedKeys) {
+      return mapData is map && mapData.keys().hasOnly(allowedKeys);
+    }
+
+    // 2020-01-01T00:00:00Z in epoch ms = 1577836800000
+    function isRecent(time) {
+      return time is timestamp &&
+             time >= request.time - duration.value(5, 'm') &&
+             time <= request.time + duration.value(5, 'm');
+    }
+
+    function isPlausibleTimestampOrInt(val) {
+      return (val is timestamp &&
+              val >= timestamp.date(2020, 1, 1) &&
+              val <= request.time + duration.value(5, 'm')) ||
+             (val is int &&
+              val >= 1577836800000 &&
+              val <= request.time.toMillis() + 300000);
+    }
+
+    function isRecentTimestampOrInt(val) {
+      return isRecent(val) ||
+             (val is int &&
+              val >= request.time.toMillis() - 300000 &&
+              val <= request.time.toMillis() + 300000);
+    }
+
+    function isPlausibleTimestampOrNumber(val) {
+      return (val is timestamp &&
+              val >= timestamp.date(2020, 1, 1) &&
+              val <= request.time + duration.value(5, 'm')) ||
+             (val is number &&
+              val >= 1577836800000 &&
+              val <= request.time.toMillis() + 300000);
+    }
+
+    function isRecentTimestampOrNumber(val) {
+      return isRecent(val) ||
+             (val is number &&
+              val >= request.time.toMillis() - 300000 &&
+              val <= request.time.toMillis() + 300000);
+    }
+
+    // ===============================================================
+    // Domain Validators (invoked on BOTH create AND update)
+    // ===============================================================
+
+    function isValidFcmToken(token) {
+      return token is string &&
+             token.size() >= 10 &&
+             token.size() <= 1024;
+    }
+
+    function isValidFcmTokens(tokens) {
+      return isValidList(tokens, 10) &&
+             (tokens.size() < 1 || isValidFcmToken(tokens[0])) &&
+             (tokens.size() < 2 || isValidFcmToken(tokens[1])) &&
+             (tokens.size() < 3 || isValidFcmToken(tokens[2])) &&
+             (tokens.size() < 4 || isValidFcmToken(tokens[3])) &&
+             (tokens.size() < 5 || isValidFcmToken(tokens[4])) &&
+             (tokens.size() < 6 || isValidFcmToken(tokens[5])) &&
+             (tokens.size() < 7 || isValidFcmToken(tokens[6])) &&
+             (tokens.size() < 8 || isValidFcmToken(tokens[7])) &&
+             (tokens.size() < 9 || isValidFcmToken(tokens[8])) &&
+             (tokens.size() < 10 || isValidFcmToken(tokens[9]));
+    }
+
+    function isValidPreferences(prefs) {
+      let allowedKeys = [
+        'language',
+        'notificationsEnabled',
+        'pushEnabled',
+        'smsEnabled',
+        'emailEnabled',
+        'reminderTurnsBefore',
+        'reminderMinutesBefore',
+        'theme',
+        'soundEnabled',
+        'vibrationEnabled',
+        'defaultBranchId',
+        'highContrast'
+      ];
+      return isValidMap(prefs, allowedKeys) &&
+             (!('language' in prefs) || (prefs.language is string && prefs.language in ['ar', 'fr', 'en'])) &&
+             (!('notificationsEnabled' in prefs) || prefs.notificationsEnabled is bool) &&
+             (!('pushEnabled' in prefs) || prefs.pushEnabled is bool) &&
+             (!('smsEnabled' in prefs) || prefs.smsEnabled is bool) &&
+             (!('emailEnabled' in prefs) || prefs.emailEnabled is bool) &&
+             (!('reminderTurnsBefore' in prefs) || (prefs.reminderTurnsBefore is int && prefs.reminderTurnsBefore >= 1 && prefs.reminderTurnsBefore <= 50)) &&
+             (!('reminderMinutesBefore' in prefs) || (prefs.reminderMinutesBefore is int && prefs.reminderMinutesBefore >= 1 && prefs.reminderMinutesBefore <= 180)) &&
+             (!('theme' in prefs) || (prefs.theme is string && prefs.theme in ['light', 'dark', 'system'])) &&
+             (!('soundEnabled' in prefs) || prefs.soundEnabled is bool) &&
+             (!('vibrationEnabled' in prefs) || prefs.vibrationEnabled is bool) &&
+             (!('defaultBranchId' in prefs) || (prefs.defaultBranchId is string && prefs.defaultBranchId.size() > 0 && prefs.defaultBranchId.size() <= 128)) &&
+             (!('highContrast' in prefs) || prefs.highContrast is bool);
+    }
+
+    function isValidUser(data) {
+      let allowedFields = [
+        'displayName',
+        'phone',
+        'email',
+        'photoBase64',
+        'preferences',
+        'fcmTokens',
+        'updatedAt'
+      ];
+      let forbiddenFields = [
+        'role',
+        'branchId',
+        'disabled',
+        'isAdmin',
+        'claims'
+      ];
+      return data.keys().hasOnly(allowedFields) &&
+             !data.keys().hasAny(forbiddenFields) &&
+             data.keys().hasAll(['displayName']) &&
+             data.displayName is string &&
+             data.displayName.trim().size() >= 1 &&
+             data.displayName.size() <= 80 &&
+             (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) &&
+             (!('email' in data) || isValidEmail(data.email)) &&
+             // Base64 is ASCII so <= 25000 chars ~= <= 25000 bytes (~18.7 KB binary)
+             (!('photoBase64' in data) || (data.photoBase64 is string && data.photoBase64.size() <= 25000)) &&
+             (!('preferences' in data) || isValidPreferences(data.preferences)) &&
+             (!('fcmTokens' in data) || isValidFcmTokens(data.fcmTokens)) &&
+             (!('updatedAt' in data) || isPlausibleTimestampOrInt(data.updatedAt));
+    }
+
+    function isValidFavorite(data, branchId) {
+      return data.keys().hasOnly(['branchId', 'addedAt']) &&
+             data.keys().hasAll(['branchId', 'addedAt']) &&
+             data.branchId is string &&
+             data.branchId == branchId &&
+             data.branchId.size() > 0 &&
+             data.branchId.size() <= 128 &&
+             isPlausibleTimestampOrNumber(data.addedAt);
+    }
+
+    function isValidNotificationUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']) &&
+             ('read' in request.resource.data) &&
+             request.resource.data.read is bool;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. User profiles (PII — strictly owner or admin)
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      allow create: if isOwner(uid) &&
+                       isValidUser(request.resource.data) &&
+                       (!('email' in request.resource.data) ||
+                        (('email' in request.auth.token) &&
+                         request.auth.token.email is string &&
+                         request.resource.data.email == request.auth.token.email)) &&
+                       (!('updatedAt' in request.resource.data) ||
+                        isRecentTimestampOrInt(request.resource.data.updatedAt));
+
+      allow update: if isOwner(uid) &&
+                       request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                         'displayName',
+                         'phone',
+                         'photoBase64',
+                         'preferences',
+                         'fcmTokens',
+                         'updatedAt'
+                       ]) &&
+                       areImmutableFieldsUnchanged([
+                         'email',
+                         'role',
+                         'branchId',
+                         'disabled',
+                         'isAdmin',
+                         'claims'
+                       ]) &&
+                       isValidUser(request.resource.data) &&
+                       (!('updatedAt' in request.resource.data.diff(resource.data).affectedKeys()) ||
+                        !('updatedAt' in request.resource.data) ||
+                        isRecentTimestampOrInt(request.resource.data.updatedAt));
+
+      allow delete: if false;
+
+      // 2. Favorite branches (owner-only; skips parent exists() read to save Spark quota)
+      match /favorites/{branchId} {
+        allow read: if isOwner(uid);
+
+        allow create: if isOwner(uid) &&
+                         isValidFavorite(request.resource.data, branchId) &&
+                         isRecentTimestampOrNumber(request.resource.data.addedAt);
+
+        allow update: if isOwner(uid) &&
+                         isValidFavorite(request.resource.data, branchId) &&
+                         (request.resource.data.addedAt == resource.data.addedAt ||
+                          isRecentTimestampOrNumber(request.resource.data.addedAt));
+
+        allow delete: if isOwner(uid);
+      }
+
+      // 3. In-app notifications (server-written; owner can only toggle `read`)
+      match /notifications/{notifId} {
+        allow read: if isOwner(uid);
+        allow update: if isOwner(uid) && isValidNotificationUpdate();
+        allow create, delete: if false;
+      }
+    }
+
+    // 4. Participating branches directory (authenticated read to curb unauthenticated scraping)
+    match /branches/{branchId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+
+      // 5. Branch services catalog
+      match /services/{serviceId} {
+        allow read: if isAuthenticated();
+        allow write: if false;
+      }
+    }
+
+    // 6. Sanitized live queue views (no PII, no ownerUid, no coordinates)
+    //    - admins & customers: read all sanitized queues
+    //    - agents: read ONLY queues matching their custom claim `branchId`
+    //      (list queries from agents must include `.where('branchId', '==', agentBranchId)`)
+    match /queues/{queueId} {
+      allow read: if isAdmin() ||
+                     isCustomer() ||
+                     (isAgent() &&
+                      resource.data.branchId == request.auth.token.branchId);
+      allow write: if false;
+    }
+
+    // 7. Private tickets (contains ownerUid, joinDistanceMeters, etc.)
+    //    - admin or ticket owner (non-agent) only
+    //    - agents are STRICTLY DENIED
+    //    - owner list queries must include `.where('ownerUid', '==', auth.uid)`
+    match /tickets/{ticketId} {
+      allow read: if isAdmin() ||
+                     (!hasRole('agent') && isDocOwner());
+      allow write: if false;
+
+      // 8. Append-only ticket events (owner of parent ticket or admin; agents STRICTLY DENIED)
+      match /events/{eventId} {
+        allow read: if isAdmin() || isTicketOwner(ticketId);
+        allow write: if false;
+      }
+    }
+
+    // 9. Immutable service history records (owner or admin; agents denied)
+    //    - owner list queries must include `.where('ownerUid', '==', auth.uid)`
+    match /serviceRecords/{recordId} {
+      allow read: if isAdmin() ||
+                     (!hasRole('agent') && isDocOwner());
+      allow write: if false;
+    }
+
+    // 10-12. Strictly server-only internal collections
+    match /branchSecrets/{branchId} {
+      allow read, write: if false;
+    }
+
+    match /rateLimits/{uid} {
+      allow read, write: if false;
+    }
+
+    match /postalCache/{hash} {
+      allow read, write: if false;
+    }
+
+    // 13-14. Admin-only operational & audit collections (server-written)
+    match /incidents/{incidentId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // 15. Non-sensitive runtime configuration (e.g., config/queueRules)
+    //     WARNING: NEVER store secrets or API keys under config/{docId}.
+    match /config/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
+    // Default deny catch-all (also denies collectionGroup queries)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

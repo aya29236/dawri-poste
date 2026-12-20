@@ -1,0 +1,17 @@
+{
+  "name": "dawri-poste-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DAWRI POSTE Vercel Serverless Backend (6 functions, Hobby free tier)",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "seed": "node scripts/seed.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.4.0",
+    "geofire-common": "^6.0.0"
+  }
+}

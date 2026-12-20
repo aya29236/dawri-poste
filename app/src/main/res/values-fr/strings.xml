@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DAWRI POSTE</string>
+    <string name="app_tagline">Evitez la file. Choisissez le bureau le plus rapide.</string>
+    <string name="demo_badge">DONNEES DEMO</string>
+
+    <!-- Auth -->
+    <string name="login_title">Bon retour</string>
+    <string name="login_subtitle">Connectez-vous pour suivre votre file postale en temps reel.</string>
+    <string name="register_title">Creer un compte</string>
+    <string name="register_subtitle">Rejoignez les files des bureaux participants ou que vous soyez.</string>
+    <string name="email_label">Adresse e-mail</string>
+    <string name="password_label">Mot de passe</string>
+    <string name="full_name_label">Nom complet</string>
+    <string name="phone_label">Telephone</string>
+    <string name="sign_in">Se connecter</string>
+    <string name="create_account">Creer le compte</string>
+    <string name="no_account_cta">Nouveau ici ? Creer un compte</string>
+    <string name="have_account_cta">Deja un compte ? Se connecter</string>
+    <string name="sign_out">Deconnexion</string>
+    <string name="firebase_not_configured">Fichier google-services.json manquant. Voir le README.</string>
+    <string name="err_empty_fields">Veuillez remplir tous les champs requis.</string>
+    <string name="err_invalid_email">Veuillez saisir une adresse e-mail valide.</string>
+    <string name="err_short_password">Le mot de passe doit contenir au moins 6 caracteres.</string>
+
+    <!-- Bottom Nav -->
+    <string name="nav_home">Bureaux</string>
+    <string name="nav_ticket">Mon ticket</string>
+    <string name="nav_history">Historique</string>
+    <string name="nav_profile">Profil</string>
+
+    <string name="nav_agent_queue">File</string>
+    <string name="nav_agent_status">Planning</string>
+
+    <string name="nav_admin_branches">Bureaux</string>
+    <string name="nav_admin_users">Comptes</string>
+    <string name="nav_admin_incidents">Incidents</string>
+    <string name="nav_admin_audit">Audit</string>
+
+    <!-- Statuses -->
+    <string name="status_available">Prevu disponible</string>
+    <string name="status_limited">Limite</string>
+    <string name="status_unavailable">Indisponible</string>
+    <string name="status_unconfirmed">Non confirme</string>
+    <string name="last_confirmed_at">Derniere confirmation a %1$s</string>
+    <string name="offline_banner">Hors ligne, mis a jour a %1$s</string>
+
+    <string name="customer_home_title">Trouver le bureau le plus rapide</string>
+    <string name="customer_home_subtitle">Files en direct, disponibilite et classement intelligent</string>
+    <string name="customer_home_phase_note">Liste, carte OSMDroid, tri GPS et favoris disponibles en Phase 3.</string>
+    <string name="my_ticket_title">Mon ticket virtuel</string>
+    <string name="my_ticket_empty">Aucun ticket actif</string>
+    <string name="my_ticket_empty_hint">Choisissez un bureau ouvert avec un service prevu disponible.</string>
+    <string name="history_title">Historique des visites</string>
+    <string name="history_empty">Aucune visite terminee</string>
+    <string name="profile_title">Profil et preferences</string>
+
+    <string name="agent_dashboard_title">Guichet agent</string>
+    <string name="agent_dashboard_subtitle">File anonymisee — codes tickets uniquement</string>
+    <string name="agent_timeline_title">Disponibilite 2 heures</string>
+    <string name="agent_phase_note">Appel suivant, debut, fin, rappel et planning actifs en Phase 6.</string>
+
+    <string name="admin_branches_title">Gestion des bureaux</string>
+    <string name="admin_users_title">Utilisateurs et roles</string>
+    <string name="admin_incidents_title">Incidents et alertes</string>
+    <string name="admin_audit_title">Journal d\'audit</string>
+    <string name="admin_phase_note">CRUD admin avec carte OSMDroid et recherche postale actif en Phase 3.</string>
+
+    <string name="role_customer">Client</string>
+    <string name="role_agent">Agent</string>
+    <string name="role_admin">Administrateur</string>
+    <string name="signed_in_as">Connecte en tant que %1$s</string>
+
+    <string name="action_retry">Reessayer</string>
+    <string name="action_open_queue">Voir les bureaux</string>
+
+    <string name="channel_queue_alerts_name">Alertes de file</string>
+    <string name="channel_queue_alerts_desc">Approche du tour, depart conseille et rappels</string>
+    <string name="channel_service_updates_name">Mises a jour des services</string>
+    <string name="channel_service_updates_desc">Interruptions, reprises et avis des bureaux</string>
+
+    <string name="cd_app_logo">Logo DAWRI POSTE</string>
+    <string name="cd_status_icon">Icone de statut</string>
+    <string name="cd_back">Retour</string>
+    <string name="cd_favorite">Ajouter aux favoris</string>
+    <string name="cd_center_map">Centrer sur ma position</string>
+
+    <string name="search_branches_hint">Rechercher bureau ou service...</string>
+    <string name="filter_available">Disponible</string>
+    <string name="filter_favorites">Favoris</string>
+    <string name="sort_saves_time">Gain de temps</string>
+    <string name="sort_distance">Plus proche</string>
+    <string name="sort_wait">Attente courte</string>
+    <string name="badge_fastest">Plus rapide</string>
+    <string name="wait_minutes_fmt">%1$d min d\'attente</string>
+    <string name="travel_minutes_fmt">%1$d min trajet</string>
+    <string name="interruptions_30d_fmt">%1$d interruptions (30j)</string>
+    <string name="branches_empty">Aucun bureau trouve</string>
+    <string name="action_call">Appeler</string>
+    <string name="action_sms">SMS</string>
+    <string name="action_directions">Carte</string>
+    <string name="action_share">Partager</string>
+    <string name="timeline_label">Prevu disponible — 2 prochaines heures</string>
+    <string name="services_title">Services et disponibilite</string>
+    <string name="join_queue_cta">Prendre un ticket (Phase 5)</string>
+    <string name="sms_inquiry_template">Bonjour, je souhaite connaitre la disponibilite des services a %1$s.</string>
+    <string name="share_branch_fmt">%1$s — %2$s (via DAWRI POSTE)</string>
+    <string name="location_permission_hint">Activez la localisation pour trier par distance.</string>
+
+    <string name="admin_add_branch">Ajouter bureau</string>
+    <string name="admin_edit_branch">Modifier bureau</string>
+    <string name="postal_lookup_hint">Code postal ou ville (ex: 1000, Ariana)</string>
+    <string name="postal_lookup_btn">Rechercher</string>
+    <string name="postal_approx_warning">Coordonnees approximatives — verifiez le repere sur la carte avant d\'enregistrer.</string>
+    <string name="postal_no_results">Aucun code postal trouve.</string>
+    <string name="branch_name_label">Nom du bureau</string>
+    <string name="branch_address_label">Adresse</string>
+    <string name="branch_phone_label">Telephone</string>
+    <string name="branch_radius_label">Rayon check-in (metres)</string>
+    <string name="branch_coords_fmt">Repere : %1$.5f, %2$.5f</string>
+    <string name="branch_pin_hint">Touchez la carte pour placer le repere du bureau.</string>
+    <string name="save_branch_btn">Enregistrer</string>
+    <string name="view_qr_btn">QR Check-in</string>
+    <string name="rotate_qr_btn">Renouveler QR</string>
+    <string name="qr_version_fmt">Version v%1$d</string>
+    <string name="qr_deploy_notice">La sauvegarde Admin necessite le backend Vercel deploye. Apercu local affiche.</string>
+
+    <string name="join_queue_cta_live">Prendre un ticket virtuel</string>
+    <string name="ticket_joining">Ajout a la file...</string>
+    <string name="ticket_position_fmt">Position #%1$d</string>
+    <string name="ticket_ahead_fmt">%1$d personnes devant</string>
+    <string name="ticket_window_note">Ordre par fenetre de 10s : un client plus proche dans la meme fenetre peut passer devant.</string>
+    <string name="timer_label_wait">Attente estimee</string>
+    <string name="timer_label_checkin">Delai de check-in</string>
+    <string name="timer_label_recall">Rappel — presentez-vous au guichet !</string>
+    <string name="timer_any_moment">D\'un instant a l\'autre</string>
+    <string name="timer_checking_deadline">Verification du delai...</string>
+    <string name="progress_label_fmt">%1$d%% plus proche de votre tour</string>
+    <string name="btn_checkin_qr">Scanner le QR du bureau</string>
+    <string name="btn_extend_ticket">Prolonger (+5–15 min)</string>
+    <string name="btn_cancel_ticket">Annuler le ticket</string>
+    <string name="extend_title">Prolonger votre ticket</string>
+    <string name="extend_desc">Replace votre ticket en fin de file avec un nouveau code. Une seule fois par ticket.</string>
+    <string name="extend_minutes_fmt">+%1$d minutes</string>
+    <string name="cancel_confirm_title">Annuler le ticket virtuel ?</string>
+    <string name="cancel_confirm_msg">Vous perdrez votre place actuelle dans cette file.</string>
+    <string name="share_ticket_fmt">Ticket DAWRI POSTE %1$s a %2$s (%3$s) — Position #%4$d</string>
+    <string name="ticket_status_waiting">En attente</string>
+    <string name="ticket_status_arrival">Arrivee requise — scannez le QR</string>
+    <string name="ticket_status_checked_in">Enregistre</string>
+    <string name="ticket_status_called">Appele au guichet</string>
+    <string name="ticket_status_in_service">En cours de service</string>
+    <string name="ticket_status_interrupted">Pause — service interrompu</string>
+    <string name="ticket_counter_fmt">Guichet : %1$s</string>
+    <string name="checkin_scan_title">Scanner QR du bureau</string>
+    <string name="checkin_scan_hint">Pointez la camera vers le code QR officiel du bureau.</string>
+    <string name="checkin_verifying">Verification du QR et de la position...</string>
+    <string name="checkin_success">Check-in reussi ! Attendez l\'appel de votre numero.</string>
+    <string name="checkin_camera_perm">L\'autorisation camera est requise pour scanner le QR.</string>
+    <string name="gps_retry_title">Verification GPS echouee</string>
+    <string name="gps_retry_btn">Reessayer le GPS</string>
+    <string name="gps_retry_attempt_fmt">Tentative %1$d sur 3</string>
+    <string name="gps_retry_poor_accuracy">Precision GPS insuffisante (> 75 m). Approchez d\'une fenetre ou sortez.</string>
+    <string name="gps_retry_max_reached">Precision toujours insuffisante apres 3 essais. Sortez pour un signal clair ou demandez a un admin.</string>
+    <string name="gps_mock_blocked">Position simulee detectee. Desactivez les apps de position fictive.</string>
+    <string name="checkin_bad_qr">Format QR invalide. Scannez le QR officiel du bureau.</string>
+
+    <string name="agent_call_next">Appeler suivant</string>
+    <string name="agent_start_service">Demarrer</string>
+    <string name="agent_complete">Terminer</string>
+    <string name="agent_absent">Absent (2m rappel)</string>
+    <string name="agent_fail">Echec</string>
+    <string name="agent_report_incident">Signaler incident</string>
+    <string name="agent_current_empty">Aucun ticket appele</string>
+    <string name="agent_queue_empty">File vide pour ce service</string>
+    <string name="agent_queue_title">File en direct (codes seuls)</string>
+    <string name="agent_branch_missing">Aucun bureau assigne a ce compte agent.</string>
+    <string name="fail_reason_title">Motif d\'echec</string>
+    <string name="fail_reason_hint">Precisez pourquoi le service a echoue...</string>
+    <string name="fail_chip_doc">Document manquant</string>
+    <string name="fail_chip_outage">Panne systeme</string>
+    <string name="fail_chip_wrong">Mauvais service</string>
+    <string name="fail_chip_other">Autre</string>
+    <string name="incident_title">Signaler un incident</string>
+    <string name="incident_message_hint">Decrivez le probleme pour l\'administrateur...</string>
+    <string name="timeline_publish_btn">Confirmer et publier (2h)</string>
+    <string name="timeline_slot_hint">Touchez chaque creneau de 30 min pour changer Vert / Orange / Rouge</string>
+    <string name="timeline_expected_note">Affiche comme \"Prevu disponible\" — jamais garanti. Confirmez toutes les 30 min.</string>
+
+    <string name="record_title">Preuve de service signee</string>
+    <string name="record_disclaimer">Preuve tracable signee par le serveur. Non automatiquement valide en justice.</string>
+    <string name="record_verify_btn">Verifier la signature en ligne</string>
+    <string name="record_verified_ok">Signature VALIDE (HMAC-SHA256 verifie)</string>
+    <string name="record_verified_fail">Signature INVALIDE ou alteree</string>
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_empty">Aucune notification</string>
+    <string name="profile_save_btn">Enregistrer le profil</string>
+    <string name="profile_change_photo">Changer la photo</string>
+    <string name="profile_push_toggle">Notifications push</string>
+    <string name="profile_language_title">Langue</string>
+    <string name="profile_sync_pending_fmt">%1$d modifications hors ligne en attente</string>
+    <string name="profile_saved_msg">Profil enregistre (synchronisation auto).</string>
+    <string name="photo_too_large">Impossible de compresser la photo sous 25 Ko.</string>
+    <string name="admin_disable_user">Desactiver</string>
+    <string name="admin_enable_user">Activer</string>
+    <string name="admin_make_agent">Nommer agent</string>
+    <string name="admin_empty_list">Aucun enregistrement.</string>
+</resources>

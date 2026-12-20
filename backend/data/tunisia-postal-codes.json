@@ -1,0 +1,18 @@
+{
+  "attribution": "Sample Tunisian postal locality dataset for DAWRI POSTE university demo (OpenStreetMap approximate centroids; verify pin before saving).",
+  "entries": [
+    { "postalCode": "1000", "governorate": "Tunis", "locality": "Tunis RP / Centre-Ville", "lat": 36.8002, "lng": 10.1815 },
+    { "postalCode": "1002", "governorate": "Tunis", "locality": "Tunis Belvedere", "lat": 36.8190, "lng": 10.1780 },
+    { "postalCode": "1004", "governorate": "Tunis", "locality": "El Menzah 1", "lat": 36.8358, "lng": 10.1684 },
+    { "postalCode": "1082", "governorate": "Tunis", "locality": "Cite Mahrajene", "lat": 36.8286, "lng": 10.1840 },
+    { "postalCode": "2080", "governorate": "Ariana", "locality": "Ariana Ville", "lat": 36.8665, "lng": 10.1647 },
+    { "postalCode": "2036", "governorate": "Ariana", "locality": "La Soukra", "lat": 36.8602, "lng": 10.2420 },
+    { "postalCode": "2070", "governorate": "Tunis", "locality": "La Marsa", "lat": 36.8782, "lng": 10.3247 },
+    { "postalCode": "2016", "governorate": "Tunis", "locality": "Carthage", "lat": 36.8531, "lng": 10.3233 },
+    { "postalCode": "2013", "governorate": "Ben Arous", "locality": "Ben Arous", "lat": 36.7531, "lng": 10.2189 },
+    { "postalCode": "2040", "governorate": "Ben Arous", "locality": "Rades", "lat": 36.7681, "lng": 10.2753 },
+    { "postalCode": "2010", "governorate": "Manouba", "locality": "Manouba", "lat": 36.8081, "lng": 10.0972 },
+    { "postalCode": "4000", "governorate": "Sousse", "locality": "Sousse Medina", "lat": 35.8256, "lng": 10.6369 },
+    { "postalCode": "3000", "governorate": "Sfax", "locality": "Sfax Ville", "lat": 34.7406, "lng": 10.7603 }
+  ]
+}

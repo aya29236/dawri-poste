@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_agent"
+    app:startDestination="@id/agentDashboardFragment">
+
+    <fragment
+        android:id="@+id/agentDashboardFragment"
+        android:name="tn.dawri.poste.ui.agent.AgentDashboardFragment"
+        android:label="@string/nav_agent_queue" />
+
+    <fragment
+        android:id="@+id/agentTimelineFragment"
+        android:name="tn.dawri.poste.ui.agent.AgentTimelineFragment"
+        android:label="@string/nav_agent_status" />
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="tn.dawri.poste.ui.common.ProfileFragment"
+        android:label="@string/nav_profile" />
+
+</navigation>
