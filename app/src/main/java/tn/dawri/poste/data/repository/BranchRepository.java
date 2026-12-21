@@ -133,7 +133,7 @@ public class BranchRepository {
                 uid,
                 branchId,
                 add,
-                () -> { /* synced directly */ },
+                () -> executors.db().execute(() -> pendingActionDao.deleteByTargetKey("fav:" + branchId)),
                 () -> executors.db().execute(() -> {
                     JsonObject payload = new JsonObject();
                     payload.addProperty("uid", uid);

@@ -112,6 +112,37 @@ async function updateBranchServiceStatus({ user, body, requestId }) {
       nowMs
     });
 
+    const queueData = queueSnap.exists ? queueSnap.data() : null;
+    const entries = queueData && Array.isArray(queueData.entries)
+      ? queueData.entries.map((e) => ({ ...e }))
+      : [];
+
+    // Execute ALL Firestore reads before ANY writes in this transaction
+    let interruptPairs = [];
+    let resumePairs = [];
+    if (queueData && transition.shouldInterrupt) {
+      const targets = entries.filter(
+        (e) => e.status === 'WAITING' || e.status === 'ARRIVAL_REQUIRED' || e.status === 'CHECKED_IN'
+      );
+      interruptPairs = await Promise.all(
+        targets.map(async (e) => {
+          const tRef = db.collection('tickets').doc(e.ticketId);
+          const tSnap = await tx.get(tRef);
+          return { e, tRef, tSnap };
+        })
+      );
+    } else if (queueData && transition.shouldResume) {
+      const targets = entries.filter((e) => e.status === 'INTERRUPTED');
+      resumePairs = await Promise.all(
+        targets.map(async (e) => {
+          const tRef = db.collection('tickets').doc(e.ticketId);
+          const tSnap = await tx.get(tRef);
+          return { e, tRef, tSnap };
+        })
+      );
+    }
+
+    // Now perform ALL writes
     tx.update(serviceRef, {
       status: newStatus,
       timelineSlots,
@@ -139,90 +170,77 @@ async function updateBranchServiceStatus({ user, body, requestId }) {
     let interruptedCount = 0;
     let resumedCount = 0;
 
-    if (queueSnap.exists) {
-      const queueData = queueSnap.data();
-      const entries = Array.isArray(queueData.entries) ? queueData.entries.map((e) => ({ ...e })) : [];
-
-      if (transition.shouldInterrupt) {
-        for (const e of entries) {
-          if (e.status === 'WAITING' || e.status === 'ARRIVAL_REQUIRED' || e.status === 'CHECKED_IN') {
-            const tRef = db.collection('tickets').doc(e.ticketId);
-            const tSnap = await tx.get(tRef);
-            if (!tSnap.exists) continue;
-            const t = tSnap.data();
-            const originalKey = buildInterruptedPriorityKey(t);
-            e.status = 'INTERRUPTED';
-            e.interruptedOriginalKey = originalKey;
-            e.checkInDeadlineAtMs = null;
-            tx.update(tRef, {
-              status: 'INTERRUPTED',
-              interruptedOriginalKey: originalKey,
-              checkInDeadlineAtMs: null,
-              updatedAtMs: nowMs
-            });
-            tx.set(tRef.collection('events').doc(), {
-              type: 'INTERRUPTED',
-              actorRole: user.role,
-              atMs: nowMs,
-              reason: `Service became ${newStatus}; original priority preserved`
-            });
-            notifyJobs.push({
-              uid: t.ownerUid,
-              title: 'Service temporarily unavailable',
-              body: `Your place for ${t.code} (${service.name || serviceId}) is saved while the service is down.`,
-              type: 'SERVICE',
-              ticketId: e.ticketId
-            });
-            interruptedCount++;
-          }
-        }
-        tx.update(queueRef, {
-          state: 'INTERRUPTED',
-          entries: entries.map(sanitizeQueueEntry),
+    if (queueData && transition.shouldInterrupt) {
+      for (const { e, tRef, tSnap } of interruptPairs) {
+        if (!tSnap.exists) continue;
+        const t = tSnap.data();
+        const originalKey = buildInterruptedPriorityKey(t);
+        e.status = 'INTERRUPTED';
+        e.interruptedOriginalKey = originalKey;
+        e.checkInDeadlineAtMs = null;
+        tx.update(tRef, {
+          status: 'INTERRUPTED',
+          interruptedOriginalKey: originalKey,
+          checkInDeadlineAtMs: null,
           updatedAtMs: nowMs
         });
-      } else if (transition.shouldResume) {
-        for (const e of entries) {
-          if (e.status === 'INTERRUPTED') {
-            const tRef = db.collection('tickets').doc(e.ticketId);
-            const tSnap = await tx.get(tRef);
-            if (!tSnap.exists) continue;
-            const t = tSnap.data();
-            const freshDeadline = computeFreshResumeDeadlineMs({
-              nowMs,
-              distanceMeters: t.joinDistanceMeters
-            });
-            e.status = 'WAITING';
-            e.checkInDeadlineAtMs = freshDeadline;
-            e.noticeAtMs = null;
-            tx.update(tRef, {
-              status: 'WAITING',
-              checkInDeadlineAtMs: freshDeadline,
-              noticeAtMs: null,
-              updatedAtMs: nowMs
-            });
-            tx.set(tRef.collection('events').doc(), {
-              type: 'RESUMED',
-              actorRole: user.role,
-              atMs: nowMs,
-              reason: `Service recovered (${newStatus}); priority preserved with fresh deadline`
-            });
-            notifyJobs.push({
-              uid: t.ownerUid,
-              title: 'Service is back!',
-              body: `Ticket ${t.code} resumed with your original priority and a fresh check-in window.`,
-              type: 'SERVICE',
-              ticketId: e.ticketId
-            });
-            resumedCount++;
-          }
-        }
-        tx.update(queueRef, {
-          state: 'OPEN',
-          entries: orderQueueEntries(entries).map(sanitizeQueueEntry),
-          updatedAtMs: nowMs
+        tx.set(tRef.collection('events').doc(), {
+          type: 'INTERRUPTED',
+          actorRole: user.role,
+          atMs: nowMs,
+          reason: `Service became ${newStatus}; original priority preserved`
         });
+        notifyJobs.push({
+          uid: t.ownerUid,
+          title: 'Service temporarily unavailable',
+          body: `Your place for ${t.code} (${service.name || serviceId}) is saved while the service is down.`,
+          type: 'SERVICE',
+          ticketId: e.ticketId
+        });
+        interruptedCount++;
       }
+      tx.update(queueRef, {
+        state: 'INTERRUPTED',
+        entries: entries.map(sanitizeQueueEntry),
+        updatedAtMs: nowMs
+      });
+    } else if (queueData && transition.shouldResume) {
+      for (const { e, tRef, tSnap } of resumePairs) {
+        if (!tSnap.exists) continue;
+        const t = tSnap.data();
+        const freshDeadline = computeFreshResumeDeadlineMs({
+          nowMs,
+          distanceMeters: t.joinDistanceMeters
+        });
+        e.status = 'WAITING';
+        e.checkInDeadlineAtMs = freshDeadline;
+        e.noticeAtMs = null;
+        tx.update(tRef, {
+          status: 'WAITING',
+          checkInDeadlineAtMs: freshDeadline,
+          noticeAtMs: null,
+          updatedAtMs: nowMs
+        });
+        tx.set(tRef.collection('events').doc(), {
+          type: 'RESUMED',
+          actorRole: user.role,
+          atMs: nowMs,
+          reason: `Service recovered (${newStatus}); priority preserved with fresh deadline`
+        });
+        notifyJobs.push({
+          uid: t.ownerUid,
+          title: 'Service is back!',
+          body: `Ticket ${t.code} resumed with your original priority and a fresh check-in window.`,
+          type: 'SERVICE',
+          ticketId: e.ticketId
+        });
+        resumedCount++;
+      }
+      tx.update(queueRef, {
+        state: 'OPEN',
+        entries: orderQueueEntries(entries).map(sanitizeQueueEntry),
+        updatedAtMs: nowMs
+      });
     }
 
     tx.set(db.collection('auditLogs').doc(), {

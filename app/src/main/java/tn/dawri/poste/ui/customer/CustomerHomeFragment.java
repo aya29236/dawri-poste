@@ -18,6 +18,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.firebase.firestore.ListenerRegistration;
 
 import tn.dawri.poste.DawriPosteApp;
 import tn.dawri.poste.R;
@@ -39,6 +40,8 @@ public class CustomerHomeFragment extends Fragment {
     private BranchCardAdapter adapter;
     private MapViewController mapController;
     private ActivityResultLauncher<String[]> locationPermissionLauncher;
+    @Nullable
+    private ListenerRegistration favoritesListener;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -94,6 +97,11 @@ public class CustomerHomeFragment extends Fragment {
 
         BottomSheetBehavior<View> behavior = BottomSheetBehavior.from(binding.branchesSheet);
         behavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
+
+        String uid = container.authSource().getCurrentUid();
+        if (uid != null) {
+            favoritesListener = container.branchRepository().syncFavorites(uid);
+        }
 
         setupSearchAndFilters();
 
@@ -193,6 +201,10 @@ public class CustomerHomeFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        if (favoritesListener != null) {
+            favoritesListener.remove();
+            favoritesListener = null;
+        }
         binding = null;
         super.onDestroyView();
     }

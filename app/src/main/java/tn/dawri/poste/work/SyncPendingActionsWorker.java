@@ -1,6 +1,7 @@
 package tn.dawri.poste.work;
 
 import android.content.Context;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.work.Worker;
@@ -9,6 +10,7 @@ import androidx.work.WorkerParameters;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -64,7 +66,8 @@ public class SyncPendingActionsWorker extends Worker {
                         needsRetry = true;
                     }
                 }
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                Log.w("SyncWorker", "Sync failed for " + item.targetKey + " (" + item.actionType + "): " + e.getMessage());
                 dao.incrementRetry(item.id);
                 if (item.retryCount + 1 < MAX_RETRIES) {
                     needsRetry = true;
@@ -99,17 +102,23 @@ public class SyncPendingActionsWorker extends Worker {
 
         if (type == PendingActionType.PROFILE_UPDATE) {
             Map<String, Object> update = new HashMap<>();
-            if (payload.has("displayName")) update.put("displayName", payload.get("displayName").getAsString());
+            String displayName = optStr(payload, "displayName");
+            update.put("displayName", displayName.isEmpty() ? "User" : displayName);
             if (payload.has("phone")) update.put("phone", payload.get("phone").getAsString());
             if (payload.has("photoBase64") && !payload.get("photoBase64").isJsonNull()) {
                 update.put("photoBase64", payload.get("photoBase64").getAsString());
             }
             update.put("updatedAt", FieldValue.serverTimestamp());
-            Tasks.await(firestore.collection("users").document(uid).update(update), 15, TimeUnit.SECONDS);
+            Tasks.await(firestore.collection("users").document(uid).set(update, SetOptions.merge()), 15, TimeUnit.SECONDS);
             return true;
         }
 
         if (type == PendingActionType.PREFS_UPDATE) {
+            AppContainer container = ((DawriPosteApp) getApplicationContext()).getContainer();
+            tn.dawri.poste.data.local.entity.UserEntity existing = container.database().userDao().getUserSync(uid);
+            String displayName = (existing != null && existing.displayName != null && !existing.displayName.trim().isEmpty())
+                    ? existing.displayName.trim() : "User";
+
             Map<String, Object> prefs = new HashMap<>();
             for (Map.Entry<String, JsonElement> entry : payload.entrySet()) {
                 JsonElement v = entry.getValue();
@@ -120,9 +129,10 @@ public class SyncPendingActionsWorker extends Worker {
                 }
             }
             Map<String, Object> update = new HashMap<>();
+            update.put("displayName", displayName);
             update.put("preferences", prefs);
             update.put("updatedAt", FieldValue.serverTimestamp());
-            Tasks.await(firestore.collection("users").document(uid).update(update), 15, TimeUnit.SECONDS);
+            Tasks.await(firestore.collection("users").document(uid).set(update, SetOptions.merge()), 15, TimeUnit.SECONDS);
             return true;
         }
 

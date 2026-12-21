@@ -1,6 +1,7 @@
 package tn.dawri.poste.data.repository;
 
 import android.content.Context;
+import android.util.Log;
 
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
@@ -10,6 +11,7 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.SetOptions;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
@@ -153,8 +155,12 @@ public class UserRepository {
             queueProfileUpdate(uid, safeName, safePhone, photoBase64, nowMs);
             return;
         }
-        firestore.collection("users").document(uid).update(remote)
-                .addOnFailureListener(e -> queueProfileUpdate(uid, safeName, safePhone, photoBase64, nowMs));
+        firestore.collection("users").document(uid).set(remote, SetOptions.merge())
+                .addOnSuccessListener(v -> executors.db().execute(() -> pendingActionDao.deleteByTargetKey("profile:" + uid)))
+                .addOnFailureListener(e -> {
+                    Log.w("UserRepository", "Profile update queued offline: " + e.getMessage());
+                    queueProfileUpdate(uid, safeName, safePhone, photoBase64, nowMs);
+                });
     }
 
     /**
@@ -174,23 +180,31 @@ public class UserRepository {
         String prefsJson = gson.toJson(prefs);
         executors.db().execute(() -> {
             UserEntity existing = userDao.getUserSync(uid);
+            String displayName = (existing != null && existing.displayName != null && !existing.displayName.trim().isEmpty())
+                    ? existing.displayName.trim() : "User";
             if (existing != null) {
                 userDao.upsertUser(new UserEntity(
-                        uid, existing.displayName, existing.email, existing.phone,
+                        uid, displayName, existing.email, existing.phone,
                         existing.photoBase64, prefsJson, nowMs
                 ));
             }
-        });
 
-        if (firestore == null) {
-            queuePrefsUpdate(uid, prefsJson, nowMs);
-            return;
-        }
-        Map<String, Object> update = new HashMap<>();
-        update.put("preferences", prefs);
-        update.put("updatedAt", FieldValue.serverTimestamp());
-        firestore.collection("users").document(uid).update(update)
-                .addOnFailureListener(e -> queuePrefsUpdate(uid, prefsJson, nowMs));
+            if (firestore == null) {
+                queuePrefsUpdate(uid, prefsJson, nowMs);
+                return;
+            }
+            Map<String, Object> update = new HashMap<>();
+            // Include displayName so firestore.rules isValidUser() succeeds even for Console-created accounts lacking users/{uid}
+            update.put("displayName", displayName);
+            update.put("preferences", prefs);
+            update.put("updatedAt", FieldValue.serverTimestamp());
+            firestore.collection("users").document(uid).set(update, SetOptions.merge())
+                    .addOnSuccessListener(v -> executors.db().execute(() -> pendingActionDao.deleteByTargetKey("prefs:" + uid)))
+                    .addOnFailureListener(e -> {
+                        Log.w("UserRepository", "Prefs update queued offline: " + e.getMessage());
+                        queuePrefsUpdate(uid, prefsJson, nowMs);
+                    });
+        });
     }
 
     private void queueProfileUpdate(String uid, String displayName, String phone, @Nullable String photoBase64, long nowMs) {

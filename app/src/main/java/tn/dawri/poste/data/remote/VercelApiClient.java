@@ -1,5 +1,7 @@
 package tn.dawri.poste.data.remote;
 
+import android.util.Log;
+
 import androidx.annotation.Nullable;
 
 import com.google.gson.Gson;
@@ -27,11 +29,13 @@ import tn.dawri.poste.core.AppResult;
  */
 public class VercelApiClient implements QueueApiSource {
     private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
+    private static final long APP_CHECK_FORCE_REFRESH_COOLDOWN_MS = 60_000L;
 
     private final OkHttpClient client;
     private final AuthSource authSource;
     private final Gson gson;
     private final String baseUrl;
+    private volatile long lastAppCheckForceRefreshMs = 0L;
 
     public VercelApiClient(AuthSource authSource, Gson gson) {
         this.authSource = authSource;
@@ -51,26 +55,28 @@ public class VercelApiClient implements QueueApiSource {
         String key = (idempotencyKey == null || idempotencyKey.trim().isEmpty())
                 ? UUID.randomUUID().toString()
                 : idempotencyKey.trim();
-        return executeWithRetry("POST", path, body, key, false);
+        return executeWithRetry("POST", path, body, key, false, false);
     }
 
     @Override
     public AppResult<JsonObject> get(String path) {
-        return executeWithRetry("GET", path, null, null, false);
+        return executeWithRetry("GET", path, null, null, false, false);
     }
 
     private AppResult<JsonObject> executeWithRetry(String method, String path, @Nullable JsonObject body,
-                                                   @Nullable String idempotencyKey, boolean forceRefresh) {
+                                                   @Nullable String idempotencyKey,
+                                                   boolean refreshAuth, boolean refreshAppCheck) {
         if (!baseUrl.startsWith("https://")) {
             return AppResult.error("INSECURE_URL", "VERCEL_API_BASE_URL must use HTTPS.");
         }
 
-        AppResult<String> idTokenRes = awaitToken(false, forceRefresh);
+        AppResult<String> idTokenRes = awaitToken(false, refreshAuth);
         if (!idTokenRes.isSuccess() || idTokenRes.data == null) {
             return AppResult.error(idTokenRes.errorCode, idTokenRes.errorMessage);
         }
-        AppResult<String> appCheckRes = awaitToken(true, forceRefresh);
+        AppResult<String> appCheckRes = awaitToken(true, refreshAppCheck);
         if (!appCheckRes.isSuccess() || appCheckRes.data == null) {
+            Log.w("VercelApiClient", "AppCheck token error: " + appCheckRes.errorMessage);
             return AppResult.error(appCheckRes.errorCode, appCheckRes.errorMessage);
         }
 
@@ -92,8 +98,23 @@ public class VercelApiClient implements QueueApiSource {
 
         try (Response response = client.newCall(rb.build()).execute()) {
             String raw = response.body() != null ? response.body().string() : "";
-            if (response.code() == 401 && !forceRefresh) {
-                return executeWithRetry(method, path, body, idempotencyKey, true);
+            if (response.code() == 401 && !refreshAuth && !refreshAppCheck) {
+                AppResult<JsonObject> err = parseError(raw, 401);
+                if ("INVALID_AUTH_TOKEN".equals(err.errorCode)) {
+                    return executeWithRetry(method, path, body, idempotencyKey, true, false);
+                }
+                if ("INVALID_APP_CHECK".equals(err.errorCode)) {
+                    long now = System.currentTimeMillis();
+                    if (now - lastAppCheckForceRefreshMs >= APP_CHECK_FORCE_REFRESH_COOLDOWN_MS) {
+                        lastAppCheckForceRefreshMs = now;
+                        return executeWithRetry(method, path, body, idempotencyKey, false, true);
+                    }
+                    return AppResult.error(
+                            "INVALID_APP_CHECK",
+                            "App Check rejected this device. Register its DebugAppCheckProvider UUID in Firebase Console."
+                    );
+                }
+                return err;
             }
             if (!response.isSuccessful()) {
                 return parseError(raw, response.code());

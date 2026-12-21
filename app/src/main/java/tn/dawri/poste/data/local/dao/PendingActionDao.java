@@ -27,6 +27,9 @@ public interface PendingActionDao {
     @Query("DELETE FROM pending_actions WHERE id = :id")
     void deleteById(long id);
 
+    @Query("DELETE FROM pending_actions WHERE targetKey = :targetKey")
+    void deleteByTargetKey(String targetKey);
+
     @Query("UPDATE pending_actions SET retryCount = retryCount + 1 WHERE id = :id")
     void incrementRetry(long id);
 

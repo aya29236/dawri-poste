@@ -1,7 +1,10 @@
 package tn.dawri.poste.data.remote;
 
+import android.util.Log;
+
 import androidx.annotation.Nullable;
 
+import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -174,8 +177,14 @@ public class BranchFirestoreSource {
                     }
                     List<FavoriteEntity> out = new ArrayList<>();
                     for (DocumentSnapshot doc : snap.getDocuments()) {
-                        Long added = doc.getLong("addedAt");
-                        out.add(new FavoriteEntity(uid, doc.getId(), added != null ? added : System.currentTimeMillis()));
+                        long addedMs = System.currentTimeMillis();
+                        Object rawAdded = doc.get("addedAt");
+                        if (rawAdded instanceof Timestamp) {
+                            addedMs = ((Timestamp) rawAdded).toDate().getTime();
+                        } else if (rawAdded instanceof Number) {
+                            addedMs = ((Number) rawAdded).longValue();
+                        }
+                        out.add(new FavoriteEntity(uid, doc.getId(), addedMs));
                     }
                     callback.onFavorites(out);
                 });
@@ -194,13 +203,19 @@ public class BranchFirestoreSource {
                     .collection("favorites").document(branchId)
                     .set(body)
                     .addOnSuccessListener(v -> onSuccess.run())
-                    .addOnFailureListener(e -> onFailure.run());
+                    .addOnFailureListener(e -> {
+                        Log.w("BranchFirestore", "Favorite add failed for " + branchId + ": " + e.getMessage());
+                        onFailure.run();
+                    });
         } else {
             firestore.collection("users").document(uid)
                     .collection("favorites").document(branchId)
                     .delete()
                     .addOnSuccessListener(v -> onSuccess.run())
-                    .addOnFailureListener(e -> onFailure.run());
+                    .addOnFailureListener(e -> {
+                        Log.w("BranchFirestore", "Favorite remove failed for " + branchId + ": " + e.getMessage());
+                        onFailure.run();
+                    });
         }
     }
 

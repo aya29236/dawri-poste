@@ -2,7 +2,7 @@
 
 const crypto = require('crypto');
 const { ApiError } = require('./errors');
-const { enforceJoinRateLimitInTx } = require('./rateLimiter');
+const { readJoinRateLimitInTx, writeJoinRateLimitInTx } = require('./rateLimiter');
 const { signPayload } = require('./signingService');
 const {
   getTunisDateKey,
@@ -444,10 +444,24 @@ async function applySweepInTx(tx, db, queueRef, queueData, rules, nowMs) {
     nowMs
   });
 
+  // Execute ALL Firestore reads before ANY writes inside the transaction
+  const expiredPairs = await Promise.all(
+    sweep.expiredNoShows.map(async (exp) => {
+      const ticketRef = db.collection('tickets').doc(exp.ticketId);
+      const ticketSnap = await tx.get(ticketRef);
+      return { exp, ticketRef, ticketSnap };
+    })
+  );
+  const promotedPairs = await Promise.all(
+    sweep.promotedToArrival.map(async (prom) => {
+      const ticketRef = db.collection('tickets').doc(prom.ticketId);
+      const ticketSnap = await tx.get(ticketRef);
+      return { prom, ticketRef, ticketSnap };
+    })
+  );
+
   const notifications = [];
-  for (const exp of sweep.expiredNoShows) {
-    const ticketRef = db.collection('tickets').doc(exp.ticketId);
-    const ticketSnap = await tx.get(ticketRef);
+  for (const { exp, ticketRef, ticketSnap } of expiredPairs) {
     if (ticketSnap.exists) {
       const t = ticketSnap.data();
       if (ACTIVE_STATUSES.includes(t.status)) {
@@ -474,9 +488,7 @@ async function applySweepInTx(tx, db, queueRef, queueData, rules, nowMs) {
     }
   }
 
-  for (const prom of sweep.promotedToArrival) {
-    const ticketRef = db.collection('tickets').doc(prom.ticketId);
-    const ticketSnap = await tx.get(ticketRef);
+  for (const { prom, ticketRef, ticketSnap } of promotedPairs) {
     if (ticketSnap.exists) {
       const t = ticketSnap.data();
       if (t.status === 'WAITING') {
@@ -567,9 +579,9 @@ async function joinTicket({ user, body, requestId }) {
   let pendingNotifications = [];
 
   await db.runTransaction(async (tx) => {
-    await enforceJoinRateLimitInTx(tx, db, user.uid, rules.joinRateLimitPerMin, nowMs);
-
-    const [branchSnap, serviceSnap, queueSnap, userActiveSnap] = await Promise.all([
+    // Perform ALL reads first (rate limit + branch + service + queue + active tickets)
+    const [rateLimitState, branchSnap, serviceSnap, queueSnap, userActiveSnap] = await Promise.all([
+      readJoinRateLimitInTx(tx, db, user.uid, rules.joinRateLimitPerMin, nowMs),
       tx.get(branchRef),
       tx.get(serviceRef),
       tx.get(queueRef),
@@ -716,6 +728,8 @@ async function joinTicket({ user, body, requestId }) {
     }
 
     const sanitizedEntries = updatedOrdered.map(sanitizeQueueEntry);
+    // Write rate limit only after all reads (including applySweepInTx reads) have completed
+    writeJoinRateLimitInTx(tx, rateLimitState);
     tx.set(queueRef, {
       branchId,
       serviceId,

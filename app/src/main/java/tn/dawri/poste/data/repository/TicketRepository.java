@@ -54,11 +54,7 @@ public class TicketRepository {
     @Nullable
     public ListenerRegistration syncActiveTickets(String uid) {
         return firestoreSource.listenActiveTickets(uid, tickets ->
-                executors.db().execute(() -> {
-                    if (tickets != null && !tickets.isEmpty()) {
-                        ticketDao.upsertTickets(tickets);
-                    }
-                })
+                executors.db().execute(() -> ticketDao.replaceActiveTickets(uid, tickets))
         );
     }
 
@@ -180,7 +176,13 @@ public class TicketRepository {
     public AppResult<JsonObject> cancel(String ticketId) {
         JsonObject body = new JsonObject();
         body.addProperty("ticketId", ticketId);
-        return api.post("/api/queue/cancel", body, null);
+        AppResult<JsonObject> res = api.post("/api/queue/cancel", body, null);
+        if (res.isSuccess()) {
+            executors.db().execute(() ->
+                    ticketDao.updateTicketStatus(ticketId, TicketStatus.CANCELLED, System.currentTimeMillis())
+            );
+        }
+        return res;
     }
 
     public void tickQueue(String queueId) {

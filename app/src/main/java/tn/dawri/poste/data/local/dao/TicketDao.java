@@ -5,11 +5,13 @@ import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
+import androidx.room.Transaction;
 
 import java.util.List;
 
 import tn.dawri.poste.data.local.entity.ServiceRecordEntity;
 import tn.dawri.poste.data.local.entity.TicketEntity;
+import tn.dawri.poste.domain.model.TicketStatus;
 
 @Dao
 public interface TicketDao {
@@ -31,6 +33,17 @@ public interface TicketDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void upsertRecords(List<ServiceRecordEntity> records);
 
+    @Query("UPDATE tickets SET status = :status, lastSyncedAtMs = :updatedAtMs WHERE ticketId = :ticketId")
+    void updateTicketStatus(String ticketId, TicketStatus status, long updatedAtMs);
+
     @Query("DELETE FROM tickets WHERE ownerUid = :uid")
     void clearTicketsForUser(String uid);
+
+    @Transaction
+    default void replaceActiveTickets(String uid, List<TicketEntity> tickets) {
+        clearTicketsForUser(uid);
+        if (tickets != null && !tickets.isEmpty()) {
+            upsertTickets(tickets);
+        }
+    }
 }
