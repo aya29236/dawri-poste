@@ -39,7 +39,7 @@ Toutes les routes backend sont regroupées en **6 fichiers** grâce aux handlers
 
 ---
 
-## 2. Prérequis et installation (100 % gratuit)
+## 2. Prérequis et installation 
 
 ### A. Projet Firebase (Plan Spark)
 1. Créer le projet `dawri-poste` sur [Firebase Console](https://console.firebase.google.com/).
