@@ -24,6 +24,7 @@ public class TicketViewModel extends ViewModel {
     public enum TimerMode {
         NONE,
         ESTIMATED_WAIT,
+        EXTENSION_HOLD,
         CHECKIN_DEADLINE,
         RECALL_DEADLINE
     }
@@ -142,11 +143,16 @@ public class TicketViewModel extends ViewModel {
         if (ticket.status == TicketStatus.CALLED && ticket.recallDeadlineAtMs > 0) {
             return new TimerSpec(TimerMode.RECALL_DEADLINE, ticket.recallDeadlineAtMs - nowMs);
         }
-        if (ticket.status == TicketStatus.ARRIVAL_REQUIRED && ticket.checkInDeadlineAtMs > 0) {
+        if (ticket.status == TicketStatus.ARRIVAL_REQUIRED) {
             long effectiveDeadline = Math.max(ticket.checkInDeadlineAtMs, ticket.extensionUntilMs);
-            return new TimerSpec(TimerMode.CHECKIN_DEADLINE, effectiveDeadline - nowMs);
+            if (effectiveDeadline > 0) {
+                return new TimerSpec(TimerMode.CHECKIN_DEADLINE, effectiveDeadline - nowMs);
+            }
         }
         if (ticket.status == TicketStatus.WAITING) {
+            if (ticket.extensionUntilMs > nowMs) {
+                return new TimerSpec(TimerMode.EXTENSION_HOLD, ticket.extensionUntilMs - nowMs);
+            }
             return new TimerSpec(TimerMode.ESTIMATED_WAIT, ticket.estimatedWaitSeconds * 1000L);
         }
         return new TimerSpec(TimerMode.NONE, 0L);

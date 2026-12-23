@@ -54,6 +54,7 @@ public class MyTicketFragment extends Fragment {
     private ObjectAnimator pulseAnimator;
 
     private final Handler heartbeatHandler = new Handler(Looper.getMainLooper());
+    private long lastFinishTickAtMs = 0L;
     private final Runnable heartbeatRunnable = new Runnable() {
         @Override
         public void run() {
@@ -214,13 +215,18 @@ public class MyTicketFragment extends Fragment {
                 ? R.string.timer_label_recall
                 : (spec.mode == TicketViewModel.TimerMode.CHECKIN_DEADLINE
                 ? R.string.timer_label_checkin
-                : R.string.timer_label_wait);
+                : (spec.mode == TicketViewModel.TimerMode.EXTENSION_HOLD
+                ? R.string.timer_label_extension
+                : R.string.timer_label_wait));
         binding.tvTimerLabel.setText(labelRes);
 
         if (spec.remainingMs <= 0L) {
             binding.tvCountdown.setText(spec.mode == TicketViewModel.TimerMode.ESTIMATED_WAIT
                     ? R.string.timer_any_moment
                     : R.string.timer_checking_deadline);
+            if (spec.mode != TicketViewModel.TimerMode.ESTIMATED_WAIT) {
+                triggerImmediateTickIfAllowed(t);
+            }
             return;
         }
 
@@ -239,9 +245,20 @@ public class MyTicketFragment extends Fragment {
                     binding.tvCountdown.setText(spec.mode == TicketViewModel.TimerMode.ESTIMATED_WAIT
                             ? R.string.timer_any_moment
                             : R.string.timer_checking_deadline);
+                    triggerImmediateTickIfAllowed(t);
                 }
             }
         }.start();
+    }
+
+    private void triggerImmediateTickIfAllowed(TicketEntity t) {
+        long now = System.currentTimeMillis();
+        if (now - lastFinishTickAtMs < 10_000L) {
+            return;
+        }
+        lastFinishTickAtMs = now;
+        String queueId = t.branchId + "_" + t.serviceId + "_" + t.dateKey;
+        viewModel.getTicketRepository().tickQueue(queueId);
     }
 
     private void ensureQueueListener(TicketEntity t) {

@@ -137,6 +137,7 @@
     <string name="ticket_ahead_fmt">%1$d people ahead</string>
     <string name="ticket_window_note">Order uses 10s join windows; a closer ticket in the same window may sit ahead.</string>
     <string name="timer_label_wait">Estimated wait</string>
+    <string name="timer_label_extension">Extended — resumes in</string>
     <string name="timer_label_checkin">Check-in deadline</string>
     <string name="timer_label_recall">Recall deadline — go to counter!</string>
     <string name="timer_any_moment">Any moment now</string>

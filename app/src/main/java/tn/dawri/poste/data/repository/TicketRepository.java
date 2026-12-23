@@ -86,37 +86,42 @@ public class TicketRepository {
                     int ahead = toInt(entry.get("peopleAhead"), ticket.peopleAhead);
                     int etaSec = Math.max(0, Math.round((ahead / (float) Math.max(1, activeCounters)) * rollingAvgSec));
                     TicketStatus st = TicketStatus.fromString(asStr(entry.get("status")));
-                    long checkInDl = toLong(entry.get("checkInDeadlineAtMs"), ticket.checkInDeadlineAtMs);
+                    long checkInDl = toLong(entry.get("checkInDeadlineAtMs"), 0L);
                     long recallDl = toLong(entry.get("recallDeadlineAtMs"), 0L);
-                    long extUntil = toLong(entry.get("extensionUntilMs"), ticket.extensionUntilMs);
+                    long extUntil = toLong(entry.get("extensionUntilMs"), 0L);
                     String counterId = asStr(entry.get("counterId"));
                     String code = asStr(entry.get("code"));
 
-                    TicketEntity updated = new TicketEntity(
-                            ticket.ticketId,
-                            ticket.ownerUid,
-                            ticket.branchId,
-                            ticket.branchName,
-                            ticket.serviceId,
-                            ticket.serviceName,
-                            ticket.dateKey,
-                            code != null && !code.isEmpty() ? code : ticket.code,
-                            st,
-                            pos,
-                            ahead,
-                            ticket.peopleAheadBaseline,
-                            etaSec,
-                            ticket.joinedAtMs,
-                            ticket.windowStartEpoch10s,
-                            checkInDl,
-                            recallDl,
-                            ticket.extensionUsed,
-                            extUntil,
-                            counterId != null ? counterId : ticket.counterId,
-                            ticket.failureReason,
-                            System.currentTimeMillis()
-                    );
-                    executors.db().execute(() -> ticketDao.upsertTicket(updated));
+                    executors.db().execute(() -> {
+                        // Read the latest row so we never overwrite extensionUsed / peopleAheadBaseline with a stale snapshot
+                        TicketEntity latest = ticketDao.getTicketSync(ticket.ticketId);
+                        TicketEntity base = latest != null ? latest : ticket;
+                        TicketEntity updated = new TicketEntity(
+                                base.ticketId,
+                                base.ownerUid,
+                                base.branchId,
+                                base.branchName,
+                                base.serviceId,
+                                base.serviceName,
+                                base.dateKey,
+                                code != null && !code.isEmpty() ? code : base.code,
+                                st,
+                                pos,
+                                ahead,
+                                base.peopleAheadBaseline,
+                                etaSec,
+                                base.joinedAtMs,
+                                base.windowStartEpoch10s,
+                                checkInDl > 0 ? checkInDl : base.checkInDeadlineAtMs,
+                                recallDl,
+                                base.extensionUsed,
+                                extUntil > 0 ? extUntil : base.extensionUntilMs,
+                                counterId != null && !counterId.isEmpty() ? counterId : base.counterId,
+                                base.failureReason,
+                                System.currentTimeMillis()
+                        );
+                        ticketDao.upsertTicket(updated);
+                    });
                     return;
                 }
             }
@@ -170,7 +175,18 @@ public class TicketRepository {
         JsonObject body = new JsonObject();
         body.addProperty("ticketId", ticketId);
         body.addProperty("minutes", minutes);
-        return api.post("/api/queue/extend", body, null);
+        AppResult<JsonObject> res = api.post("/api/queue/extend", body, null);
+        if (res.isSuccess() && res.data != null) {
+            JsonObject d = res.data;
+            String newCode = optStr(d, "code");
+            long extUntil = optLong(d, "extensionUntilMs", System.currentTimeMillis() + minutes * 60_000L);
+            int pos = optInt(d, "queuePosition", 1);
+            int ahead = optInt(d, "peopleAhead", 0);
+            executors.db().execute(() ->
+                    ticketDao.applyExtension(ticketId, newCode, extUntil, pos, ahead, System.currentTimeMillis())
+            );
+        }
+        return res;
     }
 
     public AppResult<JsonObject> cancel(String ticketId) {

@@ -131,6 +131,7 @@
     <string name="ticket_ahead_fmt">%1$d personnes devant</string>
     <string name="ticket_window_note">Ordre par fenetre de 10s : un client plus proche dans la meme fenetre peut passer devant.</string>
     <string name="timer_label_wait">Attente estimee</string>
+    <string name="timer_label_extension">Prolonge — reprise dans</string>
     <string name="timer_label_checkin">Delai de check-in</string>
     <string name="timer_label_recall">Rappel — presentez-vous au guichet !</string>
     <string name="timer_any_moment">D\'un instant a l\'autre</string>

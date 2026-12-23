@@ -131,6 +131,7 @@
     <string name="ticket_ahead_fmt">%1$d أشخاص قبلك</string>
     <string name="ticket_window_note">الترتيب حسب نافذة 10 ثوانٍ: قد يتقدم الأقرب داخل نفس النافذة.</string>
     <string name="timer_label_wait">الانتظار المتوقع</string>
+    <string name="timer_label_extension">تم التمديد — يُستأنف خلال</string>
     <string name="timer_label_checkin">آخر موعد للتسجيل</string>
     <string name="timer_label_recall">إعادة نداء — توجّه إلى الشباك!</string>
     <string name="timer_any_moment">في أي لحظة الآن</string>

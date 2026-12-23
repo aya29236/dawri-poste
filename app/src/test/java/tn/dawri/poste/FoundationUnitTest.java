@@ -112,5 +112,15 @@ public class FoundationUnitTest {
         assertEquals(TicketViewModel.TimerMode.RECALL_DEADLINE, rSpec.mode);
         assertEquals("01:30", TicketViewModel.formatCountdownMmSs(rSpec.remainingMs));
         assertEquals("00:00", TicketViewModel.formatCountdownMmSs(-5_000L));
+
+        // Alone in queue (peopleAhead == 0, estimatedWaitSeconds == 0) right after extending +10 min
+        TicketEntity extendedAlone = new TicketEntity(
+                "t3", "u1", "b1", "Branch", "s1", "Svc", "2026-12-22", "P-003",
+                TicketStatus.WAITING, 1, 0, 0, 0, now, 100L, 0L, 0L, true, now + 600_000L, null, null, now
+        );
+        TicketViewModel.TimerSpec eSpec = TicketViewModel.computeTimerSpec(extendedAlone, now);
+        assertEquals(TicketViewModel.TimerMode.EXTENSION_HOLD, eSpec.mode);
+        assertEquals(600_000L, eSpec.remainingMs);
+        assertEquals("10:00", TicketViewModel.formatCountdownMmSs(eSpec.remainingMs));
     }
 }
